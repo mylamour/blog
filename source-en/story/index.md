@@ -4,7 +4,13 @@ layout: page
 comments: false
 ---
 
-> In 2026-04-01, A Co-founder & CTO @x2.tech
+> 2026-10-31
+
+Wrapped up a brief startup chapter.
+
+> 2026-04-01
+
+Co-founder & CTO at X2 Tech.
 
 I have spent my whole career in information security, mostly around enterprise security and data security. I have gone from security engineer to security architect, and I would honestly say I love this job, take it seriously, and feel responsible for it. I also know where I fall short. I quietly look up to the veterans standing on the mountaintop; that's the reminder I use to keep learning. Whenever I hit a wall, I look at what good peers of my generation are shipping and use that to push myself forward.
 
