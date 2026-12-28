@@ -449,6 +449,27 @@ test('generated English audit composes links, redirect contract, and English 404
   ]);
 });
 
+test('yearly and monthly archives use Shanghai midnight even on a UTC build host', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'archive-zone-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const site = new Hexo(repositoryRoot, { output: root, silent: true });
+  await site.init();
+  try {
+    const moment = site.extend.helper.get('moment');
+    const Query = site.model('Post').Query;
+    const times = ['2018-12-31T15:59:59.000Z', '2018-12-31T16:00:00.000Z'];
+    const posts = new Query(times.map(time => ({ date: moment(time).utc() })));
+    const routes = await site.extend.generator.get('archive').call(site, { posts });
+    const dates = path => routes.find(route => route.path === path)?.data.posts.map(post => post.date.toISOString());
+    assert.deepEqual(dates('blog/2018/'), [times[0]]);
+    assert.deepEqual(dates('blog/2018/12/'), [times[0]]);
+    assert.deepEqual(dates('blog/2019/'), [times[1]]);
+    assert.deepEqual(dates('blog/2019/01/'), [times[1]]);
+  } finally {
+    await site.exit();
+  }
+});
+
 test('the home year and picker follow the published archive across a calendar boundary', async () => {
   const template = await fs.readFile(path.join(repositoryRoot, 'themes/fexo2/layout/archive.ejs'), 'utf8');
   const current = new Date().getFullYear();
