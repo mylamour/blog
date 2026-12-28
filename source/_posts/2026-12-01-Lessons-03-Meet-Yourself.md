@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 遇见自己
-description: "这几年我的成长有哪些？"
+description: "从宁国的一次独自旅行，写到创业、故乡和家人。我想弄明白，这几年我到底有了哪些变化。"
 categories: CTO
 tags: 漫漫人生路
 keywords: 人生路漫漫 上下而求索 平静且耐力 情 求道 真我 生活 总结 随笔
@@ -153,3 +153,7 @@ Roadmap还没完成，临时组建的团队就已经解散了。我开始尝试�
 请先了解我目前为什么希望进行自我探索，以及我希望解决哪些人生问题，然后开始第一轮访谈。
 
 ```
+
+---
+
+上一篇 · [我从 AI 安全产品中学到了什么](/Lessons-02-Learn-From-Build-An-Agentic-Security-Platform/)

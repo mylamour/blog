@@ -3,13 +3,13 @@
     <h1 class="post-title"><%= post.title || '(no title)' %></h1>
 
     <div class="article-meta">
-      <span>
-        <i class="icon-calendar"></i>
-        <span><%= date(post.date, config.language === 'en' ? 'MMM D, YYYY' : 'YYYY.MM.DD') %></span>
-      </span>
+      <% if (is_post()) { %>
+        <span>
+          <i class="icon-calendar"></i>
+          <time datetime="<%= post.date.toISOString() %>"><%= date(post.date, config.language === 'en' ? 'MMM D, YYYY' : 'YYYY.MM.DD') %></time>
+        </span>
+      <% } %>
 
-      <!-- <%- partial('component/category') %> -->
-      
       <% if (config.author){ %>
         <span class="article-author">
           <i class="icon-user"></i>
@@ -32,7 +32,7 @@
         </span>
       <% } %>
 
-      <% if (theme.busuanzi){ %>
+      <% if (is_post() && theme.busuanzi){ %>
         <span id="busuanzi_container_page_pv" style="display:none">
           <i class="icon-info-circled-1"></i>
           <% var visitsSuffix = __('visits_suffix'); %>
@@ -56,8 +56,10 @@
     </div>
   </header>
 
+  <%- partial('component/toc') %>
+
   <div class="article-content">
-    <% if (!index && post.layout === 'post' && post.date && post.date.year() < 2020 && !(post.tags && post.tags.toArray().some(function(t){ return t.name === '漫漫人生路'; }))) { %>
+    <% if (!index && post.layout === 'post' && post.date && post.date.year() < 2020 && !(post.tags && post.tags.toArray().some(function(t){ return t.name === '漫漫人生路' || t.name === 'The Long Road'; }))) { %>
       <div class="stale-notice">
         <% if (config.language === 'en') { %>
           This post was written in <%= post.date.year() %>. Tools and versions mentioned may be outdated, though the underlying ideas still hold.
@@ -77,4 +79,14 @@
       <%- post.content %>
     <% } %>
   </div>
+  <% if (is_post() && (post.tags.length || post.categories.length)) { %>
+    <footer class="article-topics">
+      <% post.categories.forEach(function(category) { %>
+        <a href="<%= url_for(category.path) %>"><%= category.name %></a>
+      <% }) %>
+      <% post.tags.forEach(function(tag) { %>
+        <a href="<%= url_for(tag.path) %>">#<%= tag.name %></a>
+      <% }) %>
+    </footer>
+  <% } %>
 </article>

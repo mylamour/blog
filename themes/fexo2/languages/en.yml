@@ -11,7 +11,7 @@ archive_b: "Archives: %s"
 page: Page %d
 recent_posts: Recent Posts
 close: Close
-posts_list: Posts List
+posts_list: On this page
 location:
   about: About
   blog: Blog
@@ -27,4 +27,26 @@ visits_suffix: ""
 toggle_theme: Toggle dark mode
 copy: Copy
 copied: Copied
-switch_language: Switch to the Chinese site
+switch_language: 中文 · Switch to the Chinese site
+home_link: Home
+all_posts: All posts
+nav_label: Site navigation
+back_top: Back to top
+search_placeholder: Search titles, topics and text
+search_loading: Searching article text…
+search_empty: No matches. Try another keyword.
+search_error: Full text unavailable. You can still search titles and topics.
+search_count: Articles found · %s
+archive_summary: Browse Felix Zhao’s writing on security architecture, AI engineering and life by date.
+topic_summary: "%s · Browse all articles in this collection, newest first."
+project_empty: No public projects yet.
+expand_diagram: Enlarge diagram
+collapse_diagram: Fit diagram
+jump_year: Years
+year_count: "%s posts"
+year_one: "%s post"
+filter_topics: Categories and tags
+more_tags: "%s more tags"
+expand_years: Expand all
+collapse_years: Collapse all
+more_results: Show more results

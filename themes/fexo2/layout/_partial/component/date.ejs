@@ -1,1 +1,5 @@
-<span class="post-date"><%= date(post.date, config.language === 'en' ? 'MMM D' : 'MM/DD') %></span>
+<%
+  var english = config.language === 'en';
+  var format = (is_archive() || is_home()) ? (english ? 'MMM D' : 'MM/DD') : (english ? 'MMM D, YYYY' : 'YYYY/MM/DD');
+%>
+<time class="post-date" datetime="<%= post.date.toISOString() %>"><%= date(post.date, format) %></time>

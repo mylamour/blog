@@ -130,7 +130,7 @@ At the application layer, there is honestly less to argue about than people pret
 
 # 0x03 Security
 
-> Not going to attempt a whole-system security design here — that's the [security architecture tag](https://fz.cool/tag/#%E5%AE%89%E5%85%A8%E6%9E%B6%E6%9E%84) on the Chinese site if you're curious. Also see [Reflections on Financial Security Architecture Design](https://fz.cool/Finance-Tech-Security-And-Security-Principle-For-Architecture-TOGAF-C246-Notes/). Below we look at security through the transaction and payment lens.
+> Not going to attempt a whole-system security design here — that's the [security architecture tag](/tags/security-architecture/) if you're curious. Also see [Reflections on Financial Security Architecture Design](https://fz.cool/Finance-Tech-Security-And-Security-Principle-For-Architecture-TOGAF-C246-Notes/). Below we look at security through the transaction and payment lens.
 
 Financial payment diagrams often show two flows: **information flow** and **money flow**. Information flow includes the transaction instructions, account info, payment status, and authentication data. Money flow is the actual movement of funds. But regardless of which flow, what is really moving is *data* — and this is where clearing networks are most security-sensitive.
 
@@ -253,6 +253,6 @@ I first tried to write this in February 2024. Every time I sat down I felt I was
 * [Reflections on financial security architecture design](https://fz.cool/Finance-Tech-Security-And-Security-Principle-For-Architecture-TOGAF-C246-Notes/)
 * [PlantUML source snippets](https://gist.github.com/mylamour/060707806ab98f5052cea9c36c1e84c9)
 * [ANSI X9.143-2022](https://webstore.ansi.org/standards/ASCX9/ansix91432022)
-* [Security architecture tag (Chinese)](https://fz.cool/tag/#%E5%AE%89%E5%85%A8%E6%9E%B6%E6%9E%84)
+* [Security architecture tag (Chinese)](https://fz.cool/tags/安全架构/)
 * [Draft revision of the PRC Cybersecurity Law (public consultation notice)](https://www.cac.gov.cn/2025-03/28/c_1744779434867328.htm)
 * [Demand for security solutions boosts Mastercard's value-added services revenues 17%](https://www.pymnts.com/earnings/2024/demand-for-security-solutions-helps-mastercards-value-added-services-revenues-climb-17/)

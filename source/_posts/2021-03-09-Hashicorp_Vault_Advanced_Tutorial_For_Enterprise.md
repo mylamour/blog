@@ -1,17 +1,18 @@
 ---
 layout: post
-title: Hashicorp Vault Advanced Tutorial For Enterprise
+title: Designing a HashiCorp Vault Architecture for Enterprises
 categories: 安全工程师
 kerywords: Hashicorp Vault Enterprise
 tags: 工具 安全架构 数据安全
 translated: true
 ---
 
-In this tutorial, I'd like to share something on the principles how to design the architecture for Hashicorp Vault. Not only Infrastructure , but also Crypto and Operation. but I won't show the configuration command. and you can find those in Hashicorp Vault Homepage basically.
+This tutorial covers the decisions behind an enterprise HashiCorp Vault deployment, from infrastructure and key management to day-to-day operations. For configuration commands, see the Vault documentation.
 
 Requirements
-* Vault enterprise Version
-* Load Balance
+
+* Vault Enterprise
+* A load balancer
 * HSM
 
 # 0x01 Basics

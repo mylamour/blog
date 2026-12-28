@@ -1,27 +1,20 @@
 #!/usr/bin/env python3
-"""从主题 layout/配置/关于页提取 FZShuSong 需要的字符集。加字后重跑 subset.sh 即可。
+"""Build the typeface used by the wordmark, slogan and optional home menu.
 
-注意：动态内容（文章标题、分类名、标签名）不会被本脚本自动抽取——阅读面由
-LXGW WenKai 渲染不受影响，但若新增的动态文字落在 FZShuSong 渲染的 UI 面上且
-不在子集内，会回落到 PingFang SC 等系统字体（不豆腐，仅字形风格不同）。
-需要精确覆盖时把字符追加到下方的补充集合里再重跑 subset.sh。"""
-import glob, pathlib, string
+Run subset.sh after changing the blog name, slogan or menu. The biography,
+post titles and body use other fonts. The separate extension supplies 開.
+"""
+from pathlib import Path
+import string
 
-ROOT = pathlib.Path(__file__).resolve().parents[3]  # blog 根目录
-chars = set()
-sources = [
-    'themes/fexo2/layout/**/*.ejs',
-    'themes/fexo2/_config.yml',
-    '_config.yml',
-    'source/about/*.md',
-]
-for pattern in sources:
-    for f in glob.glob(str(ROOT / pattern), recursive=True):
-        chars |= set(pathlib.Path(f).read_text('utf-8', errors='ignore'))
+import yaml
 
-chars |= set(string.printable)
-chars |= set('，。、；：？！「」『』（）《》〈〉·—…''""～×©®年月日字次分钟预计阅读访问搜索分类标签归档订阅')
-text = ''.join(sorted(c for c in chars if c.isprintable()))
-out = pathlib.Path(__file__).parent / 'charset.txt'
+HERE = Path(__file__).resolve().parent
+theme = yaml.safe_load((HERE.parent / '_config.yml').read_text('utf-8'))
+labels = [theme['blog_name'], theme['slogan']]
+labels.extend(link['name'] for link in theme.get('home_nav', []))
+characters = set(''.join(labels) + string.printable + '，。？！「」《》·—…')
+text = ''.join(sorted(c for c in characters if c.isprintable() and c != '開'))
+out = HERE / 'charset.txt'
 out.write_text(text, 'utf-8')
 print(f'{len(text)} chars -> {out}')

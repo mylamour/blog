@@ -110,7 +110,7 @@ XML本身不打算在此介绍，毕竟不具有代表性，但出于文章完�
 
 # 0x03 安全篇
 
-> 这里我们暂时不再关注针对整体的安全设计，而是通过交易和支付的视角来看其中的安全控制，感兴趣的话可以翻翻前面写[安全架构的博客](https://fz.cool/tag/#%E5%AE%89%E5%85%A8%E6%9E%B6%E6%9E%84)。也可以参考[金融安全架构设计中的反思](https://fz.cool/Finance-Tech-Security-And-Security-Principle-For-Architecture-TOGAF-C246-Notes/)
+> 这里我们暂时不再关注针对整体的安全设计，而是通过交易和支付的视角来看其中的安全控制，感兴趣的话可以翻翻前面写[安全架构的博客](/tags/安全架构/)。也可以参考[金融安全架构设计中的反思](https://fz.cool/Finance-Tech-Security-And-Security-Principle-For-Architecture-TOGAF-C246-Notes/)
 
 金融支付中的一些解决方案图在绘图时往往会用两种流表示数据，一种是信息流，一种是资金流。信息流基本是包括交易指令、账户信息、支付状态、验证信息等。资金流则是指在支付过程中实际资金的流动。但无论是哪种流，实际都是数据在流动，这也是清算网络中对安全更为敏感的部分。而对数据的保护则主要以密码学为基础，通过对成密钥加密，PKI体系，和混合加密三种主要技术领域进行。这里就只讲讲基础的证书和密钥了（其实是画图也画累了💤）。至于支付标记化（Tokenization，还是挺重要的）是加密的另一种应用方式，以及3DES和AMEX基于3DES的SafeKey如何使用生物认证完成授权动作后续再讲。
 
@@ -230,6 +230,6 @@ XML本身不打算在此介绍，毕竟不具有代表性，但出于文章完�
 * [金融安全架构设计中的反思](https://fz.cool/Finance-Tech-Security-And-Security-Principle-For-Architecture-TOGAF-C246-Notes/)
 * [部分PlantUML代码](https://gist.github.com/mylamour/060707806ab98f5052cea9c36c1e84c9)
 * [ANSI X9.143-2022](https://webstore.ansi.org/standards/ASCX9/ansix91432022)
-* [放之的安全架构系列文章](https://fz.cool/tag/#%E5%AE%89%E5%85%A8%E6%9E%B6%E6%9E%84)
+* [放之的安全架构系列文章](/tags/安全架构/)
 * [​关于公开征求《中华人民共和国网络安全法（修正草案再次征求意见稿）》意见的通知](https://www.cac.gov.cn/2025-03/28/c_1744779434867328.htm)
 * [Demand for Security Solutions Boosts Mastercard’s Value-Added Services Revenues 17%](https://www.pymnts.com/earnings/2024/demand-for-security-solutions-helps-mastercards-value-added-services-revenues-climb-17/)

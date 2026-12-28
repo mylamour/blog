@@ -354,15 +354,29 @@ figure.highlight:hover .code-copy-btn {
   margin: 20px 0;
   text-align: center;
   overflow-x: auto;
-  /* Hide scrollbar while keeping scroll functionality */
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: thin;
+  color: #333;
 }
-
-/* Hide scrollbar for Chrome, Safari and Opera */
-.mermaid::-webkit-scrollbar {
-  display: none;
+.mermaid:not([data-processed]) {
+  white-space: pre;
+  text-align: left;
+  max-height: 340px;
+  overflow: auto;
 }
+.diagram-zoom {
+  display: block;
+  margin: 0 0 4px auto;
+  border: 1px solid var(--reading-line);
+  border-radius: 6px;
+  background: var(--reading-code-bg);
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--reading-accent);
+  cursor: pointer;
+}
+.diagram-zoom + .mermaid { margin-top: 0; }
+.mermaid.expanded svg { max-width: none !important; }
 
 .mermaid svg {
   max-width: 100%;
@@ -561,40 +575,14 @@ code[class*="language-"] .token.italic .token.content {
   color: var(--reading-accent) !important;
 }
 
-/* Animal icons at timeline nodes - Remove colored dot, show only icon */
-.item-year.item-title:before {
-  content: none !important; /* Remove the colored dot */
-  display: none !important;
-}
-
-.item-year {
-  position: relative;
-}
-
-.item-year a.text-year {
-  position: relative;
-}
-
-.item-year a.text-year i {
-  position: absolute;
-  left: -26px;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 20px;
-  color: #555;
-  z-index: 2;
-  width: 20px;
-  height: 20px;
-  line-height: 20px;
-  text-align: center;
-}
-
-/* Light reading layer: keep the original theme, soften long-form reading only. */
+/* One content column for both languages, from the timeline to the article. */
 :root {
+  --page-max: 780px;
+  --page-gutter: 24px;
   --reading-font: "LXGW WenKai Lite", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --reading-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
   --reading-text: #292521;
-  --reading-muted: #7a6f67;
+  --reading-muted: #70655d;
   --reading-line: #eee4dc;
   --reading-title: #211d19;
   --reading-accent: #9b5b47;
@@ -603,22 +591,36 @@ code[class*="language-"] .token.italic .token.content {
   --reading-code-text: #34302b;
 }
 
+@media (max-width: 767px) {
+  :root { --page-gutter: 20px; }
+}
+
+.journal .masthead,
+.journal .content.timeline,
+.journal-about,
+.journal-search,
+.site-nav,
+.content.topics,
+.content.content-post,
+.fexo-comments.comments-post {
+  width: min(var(--page-max), calc(100% - 2 * var(--page-gutter)));
+  margin-inline: auto;
+}
+
 .content.content-post .article-header .post-title,
 .content.content-post .article-header .article-meta,
 .article-content,
-.toc-article,
-.content.content-archive {
+.toc-article {
   font-family: var(--reading-font) !important;
 }
 
 .content.content-post .article-header {
-  margin-bottom: 46px;
+  margin-bottom: 32px;
   padding-top: 10px;
   padding-bottom: 8px;
 }
 
 .content.content-post .article-header .post-title {
-  max-width: 720px;
   margin: 0 0 15px;
   color: var(--reading-title) !important;
   font-size: 35px;
@@ -632,13 +634,20 @@ code[class*="language-"] .token.italic .token.content {
 }
 
 .content.content-post .article-header .article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
   color: var(--reading-muted);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.8;
   margin-top: 0;
   margin-bottom: 0;
 }
 
+.content.content-post .article-header .article-meta > span {
+  white-space: nowrap;
+}
 .content.content-post .article-header .article-meta a {
   color: inherit;
 }
@@ -941,18 +950,18 @@ figure.highlight .code-copy-btn:hover {
 }
 
 .toc-article {
-  width: 210px;
-  margin-left: 390px;
+  width: min(210px, calc((100vw - var(--page-max)) / 2 - 44px));
+  margin-left: calc(var(--page-max) / 2 + 24px);
   padding-left: 15px;
   border-left: 1px solid var(--reading-line);
   color: var(--reading-muted);
 }
 
 .toc-article .toc-title {
-  display: block;
+  display: list-item;
   margin-bottom: 10px;
-  color: #5c524c;
-  font-size: 13px;
+  color: var(--reading-muted);
+  font-size: 14px;
   font-weight: 400;
 }
 
@@ -968,7 +977,7 @@ figure.highlight .code-copy-btn:hover {
 .toc-article a {
   display: block;
   padding: 3px 0;
-  color: #8b817a;
+  color: var(--reading-muted);
   font-size: 12px;
   font-weight: 400;
   line-height: 1.55;
@@ -983,36 +992,10 @@ figure.highlight .code-copy-btn:hover {
   font-weight: 400;
 }
 
-@media screen and (min-width: 768px) {
-  .content.content-post,
-  .post-header.LEFT,
-  .fexo-comments.comments-post {
-    width: min(720px, calc(100vw - 48px));
-  }
-}
-
-/* Optical centering: the timeline column is mathematically centered, but its
-   ink sits right of the axis, so nudge the block toward the page center. */
-@media screen and (min-width: 1100px) {
-  .content.content-archive {
-    position: relative;
-    left: 70px;
-  }
-}
-
 @media (max-width: 767px) {
-  .content.content-post {
-    width: 100%;
-    padding-right: 0;
-    padding-left: 0;
-  }
-
   .content.content-post .article-header,
-  .content.content-post .article-content,
-  .content.content-post .post-title {
+  .content.content-post .article-content {
     max-width: 100%;
-    padding-right: 20px;
-    padding-left: 20px;
     overflow-wrap: break-word;
     word-break: break-word;
   }
@@ -1095,7 +1078,7 @@ html[data-theme="dark"] .theme-toggle:hover { background: #332c26; }
 a.back-top {
   position: fixed;
   right: 22px;
-  bottom: 76px;
+  bottom: 26px;
   z-index: 9990;
   display: flex;
   align-items: center;
@@ -1125,68 +1108,12 @@ html[data-theme="dark"] a.back-top {
 }
 html[data-theme="dark"] a.back-top:hover { background: #332c26; }
 
+@media (max-width: 1000px) {
+  a.back-top { position: static; margin: 24px auto; opacity: 1; visibility: visible; transform: none; }
+}
 @media (max-width: 767px) {
-  a.back-top { right: 14px; bottom: 66px; width: 36px; height: 36px; }
-}
-
-/* 移动端左下导航圆钮：与右下浮钮组统一造型（≥768px 由主题隐藏） */
-.toolbox-mobile {
-  left: 14px;
-  bottom: 20px;
-  width: 36px;
-  height: 36px;
-  line-height: 34px;
-  z-index: 9990;
-  border: 1px solid var(--reading-line);
-  background: rgba(255, 253, 250, 0.92);
-  color: var(--reading-muted);
-}
-
-/* 底部导航弹层：红色统一到 accent，并补齐暗色样式 */
-.modal-body .list-toolbox .item-toolbox a {
-  color: var(--reading-accent);
-}
-html[data-theme="dark"] .modal-dialog {
-  background: #2a241f;
-}
-html[data-theme="dark"] .modal hr {
-  background-image: linear-gradient(0deg, transparent, #4a4038, transparent);
-}
-html[data-theme="dark"] .modal-body .list-toolbox .item-toolbox a {
-  color: var(--reading-text);
-  background: var(--reading-code-bg);
-}
-html[data-theme="dark"] .modal-body .list-toolbox .item-toolbox a:hover {
-  background: #332c26;
-}
-html[data-theme="dark"] .modal-header .btn-close {
-  color: var(--reading-muted);
-  background: var(--reading-code-bg);
-}
-
-/* ============================================================
-   搜索页：去掉时间线残留装饰，统一高亮色
-   ============================================================ */
-
-.content.content-search {
-  border-left-color: transparent;
-}
-html[data-theme="dark"] .content.content-search {
-  border-left-color: transparent;
-}
-.content.content-search .wrap-search-box::before,
-.content.content-search .list-search .item a::before {
-  display: none;
-}
-.content.content-search .list-search .item .color-hightlight {
-  color: var(--reading-accent);
-  font-weight: 600;
-}
-.content.content-search .list-search .item .title .color-hightlight {
-  font-weight: inherit;
-}
-.content.content-search .list-search .item .title:hover {
-  color: var(--reading-accent);
+  .content.content-post { margin-top: 16px; }
+  .content.content-post .article-header .post-title { padding: 0; text-wrap: balance; }
 }
 
 /* 页头：桌面端头像与标题留出间距（搜索/归档等页共用 page-header） */
@@ -1278,15 +1205,7 @@ html[data-theme="dark"] .page-header .breadcrumb,
 html[data-theme="dark"] .page-header .breadcrumb i { color: var(--reading-muted); }
 html[data-theme="dark"] .page-header .box-blog-info .info .name { color: var(--reading-title); }
 html[data-theme="dark"] .page-header .box-blog-info .info .slogan { color: var(--reading-muted); }
-html[data-theme="dark"] .post-header.LEFT { border-left-color: var(--reading-code-bg); }
-html[data-theme="dark"] .post-header.CENTER { background: var(--reading-code-bg); }
-html[data-theme="dark"] .post-header .toolbox { background: #211c18; }
 html[data-theme="dark"] .content { border-left-color: var(--reading-code-bg); }
-html[data-theme="dark"] .toolbox .toolbox-entry,
-html[data-theme="dark"] .toolbox .list-toolbox .item-toolbox a { color: var(--reading-text); background: var(--reading-code-bg); }
-html[data-theme="dark"] .toolbox .toolbox-entry:hover,
-html[data-theme="dark"] .toolbox .list-toolbox .item-toolbox a:hover { background: #332c26; }
-html[data-theme="dark"] .toolbox .toolbox-entry .icon-home { color: var(--reading-muted); }
 
 /* —— 文章排版 —— */
 html[data-theme="dark"] .content.content-post .article-header .post-title { color: var(--reading-title) !important; }
@@ -1403,16 +1322,8 @@ html[data-theme="dark"] .post-title { color: var(--reading-title) !important; }
 html[data-theme="dark"] .post-title:hover { color: var(--reading-accent) !important; }
 html[data-theme="dark"] .item-post:before { background: var(--reading-line); }
 html[data-theme="dark"] .item-post .post-date { color: var(--reading-muted); }
-html[data-theme="dark"] .item-year a.text-year { color: var(--reading-title); }
-html[data-theme="dark"] .item-year a.text-year i { color: var(--reading-muted); }
 
 /* —— 分类 / 标签 / 分页 —— */
-html[data-theme="dark"] .category-box .category-title,
-html[data-theme="dark"] .tag-box .tag-title { color: var(--reading-text); background: var(--reading-code-bg); }
-html[data-theme="dark"] .category-box .category-list .category-item,
-html[data-theme="dark"] .tag-box .tag-list .tag-item { color: var(--reading-muted); background: var(--reading-code-bg); }
-html[data-theme="dark"] .category-box .category-list .category-item:hover,
-html[data-theme="dark"] .tag-box .tag-list .tag-item:hover { color: var(--reading-text); background: #332c26; }
 html[data-theme="dark"] .pagination .page-nav .page-number,
 html[data-theme="dark"] .pagination .page-nav .extend { color: var(--reading-text); }
 html[data-theme="dark"] .pagination .page-nav .page-number:hover,
@@ -1439,39 +1350,6 @@ html[data-theme="dark"] .ais-Pagination-item--selected .ais-Pagination-link {
   border-color: var(--reading-accent);
 }
 
-/* 暗色下主题自带 JS 搜索结果的可读性 */
-html[data-theme="dark"] .content-search .list-search .item .title {
-  color: var(--reading-title);
-}
-html[data-theme="dark"] .content-search .list-search .item .post-content {
-  color: var(--reading-text);
-}
-html[data-theme="dark"] .content-search .list-search .tip {
-  color: var(--reading-muted);
-}
-
-/* —— 搜索框 / 移动工具按钮 —— */
-html[data-theme="dark"] .content-search .wrap-search-box .search-box {
-  background: var(--reading-code-bg);
-  border: 1px solid var(--reading-line);
-}
-html[data-theme="dark"] .content-search .wrap-search-box .search-box .input-search,
-html[data-theme="dark"] .search-box input,
-html[data-theme="dark"] #input-search {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent !important;
-  color: var(--reading-text);
-  -webkit-text-fill-color: var(--reading-text);
-}
-html[data-theme="dark"] .search-box .icon-search { color: var(--reading-muted); }
-html[data-theme="dark"] #toolbox-mobile,
-html[data-theme="dark"] .toolbox-mobile {
-  background: var(--reading-code-bg);
-  color: var(--reading-text);
-  border-color: var(--reading-line);
-}
-
 /* ============================================================
    无障碍：尊重系统「减弱动态效果」设置
    ============================================================ */
@@ -1488,6 +1366,7 @@ html[data-theme="dark"] .toolbox-mobile {
     scroll-behavior: auto !important;
   }
   .content-home .avatar img,
+  .journal-mark img,
   .box-blog-info .avatar img {
     animation: none;
   }
@@ -1501,8 +1380,11 @@ html[data-theme="dark"] .toolbox-mobile {
   text-decoration: none;
   border: 1px solid var(--reading-line);
   border-radius: 3px;
-  padding: 0 6px;
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 9px;
+  font-size: 13px;
 }
 .lang-switch a:hover {
   border-color: var(--reading-accent);
@@ -1533,20 +1415,10 @@ html[lang="en"] {
   --reading-font: Georgia, "Palatino Linotype", "Book Antiqua", "LXGW WenKai Lite", serif;
 }
 
-/* 中英文桌面归档共享宽标题布局；移动端继续使用主题基础断点。 */
 @media screen and (min-width: 768px) {
-  .content.content-archive {
-    width: min(860px, calc(100vw - 48px));
-  }
-
   .item-post .post-title {
     max-width: 100%;
   }
-}
-
-/* 英文日期 "Mar 3"/"Dec 31" 宽度不一，固定最小宽度保持标题左缘对齐 */
-html[lang="en"] .item-post .post-date {
-  min-width: 52px;
 }
 
 /* ============================================================
@@ -1568,4 +1440,43 @@ html[data-theme="dark"] .article-content img {
   font-size: 14px;
   line-height: 1.7;
   border-radius: 0 3px 3px 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.content-home > .lang-switch { margin: 4px 0 12px; }
+@media (min-width: 768px) {
+  .page-header .box-blog-info .lang-switch { margin-left: 10px; }
+}
+.content-home .slogan { margin-bottom: 16px; }
+.content-home .nav .item a { padding-block: 6px; }
+@media (max-width: 369px) {
+  html[lang="en"] .content-home .nav i { display: none; }
+  html[lang="en"] .content-home .slogan { padding-inline: 16px; text-wrap: balance; }
+}
+#search-status { color: var(--reading-muted); font-size: 14px; }
+.article-content :is(h2,h3,h4,h5,h6) { scroll-margin-top: 22px; }
+.article-content table:not(figure table) { display: block; overflow-x: auto; }
+.article-content table:not(figure table) :is(th,td) { min-width: 5em; font-variant-numeric: tabular-nums; }
+figure.highlight:has(.code-copy-btn) { padding-top: 44px; }
+@media (max-width: 1239px) {
+  .toc-article {
+    width: auto;
+    margin: 0 0 28px;
+    padding: 12px 16px;
+    border: 1px solid var(--reading-line);
+    border-radius: 6px;
+    background: var(--reading-code-bg);
+  }
+  .toc-article .toc-title { margin: 0; font-size: 16px; }
+  .toc-article a { padding-block: 7px; font-size: 15px; }
+}
+@media (hover: none) {
+  figure.highlight .code-copy-btn { opacity: 1; transform: none; }
 }

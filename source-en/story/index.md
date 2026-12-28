@@ -1,16 +1,11 @@
 ---
 title: My Story
-layout: page
+description: I have spent my whole career in information security, mostly around enterprise security and data security.
+layout: about
 comments: false
 ---
 
-> 2026-10-31
-
-Wrapped up a brief startup chapter.
-
-> 2026-04-01
-
-Co-founder & CTO at X2 Tech.
+<small><time datetime="2025-04">April 2025</time></small>
 
 I have spent my whole career in information security, mostly around enterprise security and data security. I have gone from security engineer to security architect, and I would honestly say I love this job, take it seriously, and feel responsible for it. I also know where I fall short. I quietly look up to the veterans standing on the mountaintop; that's the reminder I use to keep learning. Whenever I hit a wall, I look at what good peers of my generation are shipping and use that to push myself forward.
 
@@ -22,4 +17,4 @@ Between 2020 and 2023 I worked remotely, and I picked up seal carving, archery, 
 
 I don't have much tolerance for people who aren't sincere. Sometimes I see peers who already made it to CISO and I feel a little envious. I see clickbait Chinese security accounts going viral on WeChat and feel a flash of jealousy. But once I realized I couldn't and wouldn't play that game, I got calm about it. No more envy, no more anxiety. I uninstalled Maimai (China's professional networking app) more than two years ago and honestly haven't missed it. I keep thinking about how to move my career forward, how to budget my energy, how to keep learning while also being present for my kid. Oh — I have a little son, a bit over two years old, and I love him a lot. I think of myself as a "new-style Chinese dad": I tell my son I love him, out loud. Having him has also made me a lot easier to move to tears. For the last ten years I almost never cried, but when a nurse can't get the IV in on the first try, the parents may end up crying before the kid does. I'll probably write more about him in the future.
 
-There was a stretch where I felt lost, and I started reading the *Tao Te Ching*, the *I Ching*, *Zi Ping Zhen Quan* and *Bing Jian* (classical Chinese texts on Taoist philosophy, divination, physiognomy, and character reading), and dabbling in divination — Gao Dao's I Ching lectures, Ye He Lao Ren's writings, the whole thing. Eventually I figured out I don't actually understand any of it. Ha. That's roughly where [How the Wind Rises from a Blade of Grass](https://fz.cool/Break-The-Rules/) came from. Several security folks whose work I follow seem to secretly harbor the dream of becoming a man of letters. I won't claim that dream, but I do hope that one day I can pivot into being a writer. Wherever you are and whatever your position is, being clear about what you actually want to do matters more than anything else. I update my reading log once a year — you can find [my bookshelf here](https://iread.cool/).
+There was a stretch where I felt lost, and I started reading the *Tao Te Ching*, the *I Ching*, *Zi Ping Zhen Quan* and *Bing Jian* (classical Chinese texts on Taoist philosophy, divination, physiognomy, and character reading), and dabbling in divination — Gao Dao's I Ching lectures, Ye He Lao Ren's writings, the whole thing. Eventually I figured out I don't actually understand any of it. Ha. That's roughly where [How the Wind Rises from a Blade of Grass](https://fz.cool/Break-The-Rules/) came from. Several security folks whose work I follow seem to secretly harbor the dream of becoming a man of letters. I won't claim that dream, but I do hope that one day I can pivot into being a writer. Wherever you are and whatever your position is, being clear about what you actually want to do matters more than anything else. I update my reading log once a year — you can find [my bookshelf here](https://iread.fz.cool/).

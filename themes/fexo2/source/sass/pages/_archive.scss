@@ -1,9 +1,445 @@
-.content-archive {
+// Changing editions or years can add a scrollbar on desktops.
+html:has(body.journal) { scrollbar-gutter: stable; }
+
+// The mark, year symbols, dates and footer all share the same axis.
+body.journal {
+  --paper: #fff;
+  --reading-title: #222321;
+  --reading-text: #343632;
+  --reading-muted: #686b66;
+  --reading-line: #dedfdb;
+  --reading-accent: #a33c2e;
+  --dot: #c4c6c0;
+  --serif: Georgia, "Songti SC", STSong, "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+  --axis: 32px;
+  --indent: 80px;
+  --row: clamp(37px, 5vh, 54px);
+  --leading: 26px;
+  --tool-height: 48px;
+  overflow: visible;
+  background: var(--paper);
+  color: var(--reading-text);
+  font: 16px/1.5 var(--serif);
+
+  a { color: inherit; }
+  a:hover, button:hover, summary:hover { color: var(--reading-accent); }
+  :focus-visible { outline: 2px solid var(--reading-accent); outline-offset: 2px; }
+  [hidden] { display: none; }
 }
-.archive-footer {
-  height: 80px;
-  background: #fff;
-  margin-left: -50px;
-  padding-left: 50px;
-  line-height: 80px;
+
+html[data-theme="dark"] body.journal {
+  --paper: #191a19;
+  --reading-title: #edece7;
+  --reading-text: #d8d9d4;
+  --reading-muted: #aaada6;
+  --reading-line: #40423e;
+  --reading-accent: #eb9284;
+  --dot: #70736d;
+  background: var(--paper);
+}
+
+// Fixed grid tracks keep both editions in register, even while fonts load.
+.masthead, .journal .content.timeline, .journal-search {
+  margin: 0 auto;
+  border: 0;
+}
+.journal .masthead {
+  display: grid;
+  grid-template-columns: var(--indent) minmax(0, 1fr) auto auto;
+  grid-template-rows: 35px 25px;
+  align-items: center;
+  padding-top: clamp(16px, 2.5vh, 28px);
+  position: relative;
+  color: var(--reading-title);
+}
+.journal-mark {
+  grid-row: 1/3;
+  align-self: center;
+  position: absolute;
+  left: var(--axis);
+  transform: translateX(-50%);
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  outline: 1px solid var(--reading-line);
+  picture, img { display: block; width: 100%; height: 100%; border-radius: inherit; }
+  img { animation: spin 28s linear infinite; }
+}
+.journal-name, .journal-slogan {
+  grid-column: 2;
+  margin: 0;
+  white-space: nowrap;
+}
+.journal-name {
+  grid-row: 1;
+  font: 400 28px/35px FZShuSong, var(--serif);
+  letter-spacing: .095em;
+}
+html[lang="en"] .journal-name {
+  font-family: Georgia, serif;
+  font-weight: 600;
+  font-size: 31px;
+}
+.journal-slogan {
+  grid-row: 2;
+  font: 400 15px/25px FZShuSong, var(--serif);
+  letter-spacing: .04em;
+  color: var(--reading-muted);
+}
+html[lang="en"] .journal-slogan {
+  font-family: var(--serif);
+  letter-spacing: normal;
+}
+.journal-nav, .journal-tools {
+  grid-row: 1/3;
+  display: flex;
+  align-items: center;
+  font: 15px/22px var(--serif);
+  a, button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+}
+.journal-nav {
+  grid-column: 3;
+  display: grid;
+  grid-template-columns: 86px 66px 65px 60px;
+  a[aria-current] { color: var(--reading-accent); }
+}
+.journal .journal-tools {
+  grid-column: 4;
+  margin-left: 8px;
+  justify-content: flex-end;
+  &::before { content: ''; height: 16px; width: 1px; background: var(--reading-line); margin-right: 10px; }
+  .lang-switch { display: flex; }
+  .lang-switch a, button.theme-toggle {
+    position: static;
+    border: none;
+    background: none;
+    width: 42px;
+    padding: 0;
+    font-size: 14px;
+    color: var(--reading-muted);
+    &:hover { background: transparent; color: var(--reading-accent); }
+  }
+}
+
+.journal .content.timeline {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  --space: clamp(40px, calc(14vh - 52px), 100px);
+  padding: var(--space) 0 60px;
+  &::before, .item-year::before {
+    content: '';
+    position: absolute;
+    left: var(--axis);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--reading-line);
+    z-index: -1;
+  }
+  // The timeline starts at the first zodiac sign, even with all years collapsed.
+  &::before {
+    top: calc(var(--space) + var(--tool-height) / 2);
+    bottom: 84px;
+  }
+  .timeline-year:first-of-type .item-year::before { top: 50%; }
+  .list-post:not(:has(> :nth-child(11))) { --row: clamp(46px, 6.2vh, 64px); }
+}
+.timeline-year[open] + .timeline-year { margin-top: 28px; }
+.timeline-year > summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: block;
+  cursor: pointer;
+  list-style: none;
+  &::-webkit-details-marker { display: none; }
+  .item-year { position: relative; }
+  .item-year::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border: solid var(--reading-muted);
+    border-width: 0 1px 1px 0;
+    transform: rotate(-45deg);
+  }
+  &:hover .text-year { color: var(--reading-accent); }
+}
+.timeline-year[open] > summary .item-year::after { transform: rotate(45deg) translateY(-2px); }
+.year-fold {
+  padding: 0;
+  height: 42px;
+  border: none;
+  color: inherit;
+  font: inherit;
+  background: none;
+  cursor: pointer;
+}
+.timeline .item-year, .year-tools {
+  position: sticky;
+  top: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  height: var(--tool-height);
+  gap: 14px;
+  z-index: 1;
+}
+.timeline .item-year {
+  padding: 0 0 0 var(--indent);
+  background: var(--paper);
+  .text-year {
+    display: flex;
+    align-items: center;
+    color: var(--reading-title);
+    font: normal 24px/var(--tool-height) Georgia, serif;
+    font-variant-numeric: lining-nums;
+    i {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      left: var(--axis);
+      transform: translateX(-50%);
+      background: var(--paper);
+      width: 34px;
+      height: 34px;
+      font-size: 22px;
+    }
+    i::before { margin: 0; }
+  }
+}
+.year-count {
+  font: 13px/20px var(--sans);
+  color: var(--reading-muted);
+}
+.year-tools {
+  z-index: 2;
+  margin: 0 0 calc(-1 * var(--tool-height)) auto;
+  width: max-content;
+  color: var(--reading-muted);
+  font: 14px/1.5 var(--serif);
+}
+.year-picker {
+  position: relative;
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    cursor: pointer;
+    height: 42px;
+    min-width: 68px;
+    list-style: none;
+    &::-webkit-details-marker { display: none; }
+  }
+  &[open] summary svg { transform: rotate(180deg); }
+  nav {
+    position: absolute;
+    inset: 100% 0 auto auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: min(270px, calc(100vw - 36px));
+    padding: 10px;
+    max-height: 60vh;
+    overflow: auto;
+    border-radius: 8px;
+    border: 1px solid var(--reading-line);
+    background: var(--paper);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .07);
+    font: 16px/42px Georgia, serif;
+    text-align: center;
+  }
+  [aria-current] { color: var(--reading-accent); font-weight: bold; }
+  a:not(.all-link) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  small { color: var(--reading-muted); font: 12px/1 var(--sans); }
+  .all-link {
+    grid-column: 1/-1;
+    margin: 6px 6px 0;
+    padding-top: 5px;
+    border-top: 1px solid var(--reading-line);
+    font: 14px/36px var(--serif);
+  }
+}
+.timeline .list-post {
+  margin: 4px 0 0;
+  padding-left: 0;
+}
+.timeline .list-post .item-post {
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin: 0;
+  padding: 0 0 0 var(--indent);
+  --inset: calc((var(--row) - var(--leading)) / 2);
+  &::before {
+    display: block;
+    width: 7px;
+    height: 7px;
+    top: calc(var(--row) / 2);
+    left: var(--axis);
+    margin: -3.5px 0 0 -3px;
+    background: var(--dot);
+    box-shadow: 0 0 0 3px var(--paper);
+  }
+  &:hover::before, &:focus-within::before { background: var(--reading-accent); }
+  .post-date, .post-title { padding: var(--inset) 0; line-height: var(--leading); }
+  .post-date {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--reading-muted);
+  }
+  .post-title {
+    scroll-margin-top: var(--tool-height);
+    font-size: 17px;
+    letter-spacing: .01em;
+    text-wrap: pretty;
+    text-autospace: ideograph-alpha ideograph-numeric;
+  }
+}
+.timeline-return {
+  position: relative;
+  margin: 28px 0 0 calc(var(--axis) - 22px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+  background: var(--paper);
+}
+// Use spare height for the gap below the masthead and for row spacing.
+// The masthead itself never depends on a year's article count.
+.journal .timeline.year-view {
+  --foot: clamp(8px, calc(10vh - 68px), 50px);
+  padding-bottom: var(--foot);
+  &::before { bottom: calc(var(--foot) + 24px); }
+  .timeline-return {
+    display: flex;
+    width: fit-content;
+    margin-top: clamp(16px, 3vh, 48px);
+    font-size: 15px;
+    color: var(--reading-muted);
+    svg { flex: none; margin: 0 8px; color: var(--reading-title); }
+    span { margin-left: calc(var(--indent) - var(--axis) - 22px); }
+    small { margin-left: 12px; font: 13px/1.5 var(--sans); font-variant-numeric: tabular-nums; }
+    &:hover span, &:hover svg { color: var(--reading-accent); }
+  }
+}
+@media (max-height: 800px) {
+  .journal .masthead { padding-top: 16px; }
+  .journal .content.timeline { --space: clamp(32px, calc(18vh - 96px), 48px); }
+}
+@media (max-width: 829px) {
+  body.journal { --axis: 24px; --indent: 64px; }
+  .journal .masthead {
+    grid-template-columns: var(--indent) minmax(0, 1fr) auto;
+    grid-template-rows: 31px 23px 46px;
+    padding-top: 16px;
+  }
+  .journal-mark {
+    width: 48px;
+    height: 48px;
+  }
+  .journal-name { font-size: 24px; line-height: 31px; }
+  html[lang="en"] .journal-name { font-size: 27px; }
+  .journal-slogan { grid-column: 2/4; font-size: 14px; line-height: 23px; }
+  .journal-nav {
+    grid-column: 2/4;
+    grid-row: 3;
+    grid-template-columns: 78px 66px 64px 52px;
+    justify-content: space-between;
+    max-width: 354px;
+    font-size: 14px;
+  }
+  .journal .journal-tools {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    button.theme-toggle { width: 34px; }
+    &::before { display: none; }
+  }
+  .journal .content.timeline { --space: clamp(18px, calc(12vh - 76px), 78px); }
+}
+@media (max-width: 600px) {
+  body.journal {
+    --axis: 20px;
+    --indent: 48px;
+    --row: clamp(36px, calc(5svh - 6px), 40px);
+    --leading: 23px;
+    --tool-height: 42px;
+  }
+  .journal .masthead { padding-top: 12px; }
+  .journal-mark { width: 40px; height: 40px; }
+  .journal .timeline.year-view {
+    --foot: 10px;
+    .timeline-return { font-size: 14px; margin-top: 12px; }
+    small { font-size: 12px; }
+  }
+  .journal-nav {
+    height: 44px;
+    font-size: 14px;
+    grid-template-columns: 1.2fr 1fr 1fr .78fr;
+    a:first-child { justify-content: flex-start; }
+    a:last-child { justify-content: flex-end; }
+  }
+  .journal-slogan { font-size: clamp(12px, 3.6vw, 14px); }
+  .timeline .item-year .text-year { font-size: 21px; }
+  .timeline .item-year .text-year i { font-size: 19px; height: 30px; }
+  .timeline .list-post .item-post {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 8px;
+    .post-date { font-size: 12px; min-width: 0; }
+    .post-title { font-size: 16px; letter-spacing: normal; text-wrap: balance; }
+  }
+}
+
+// The picker stays on the year line. Only the fully folded directory needs leaders.
+.journal .timeline.archive-view {
+  .year-tools { background: var(--paper); }
+  &:not(:has(.timeline-year[open])) {
+    --tool-height: clamp(34px, calc(6svh - 5px), 48px);
+    padding-bottom: 8px;
+    &::before { bottom: 32px; }
+    .year-picker { display: none; }
+    .year-count { font-variant-numeric: tabular-nums; }
+    .timeline-return { margin-top: 12px; }
+    .item-year {
+      padding-right: clamp(80px, 10vw, 100px);
+      .text-year {
+        flex: 1;
+        &::after {
+          content: '';
+          flex: 1;
+          margin-left: 16px;
+          border-bottom: 1px dotted var(--dot);
+        }
+      }
+    }
+    @media (max-height: 800px) {
+      --tool-height: clamp(34px, calc(5svh + 2px), 42px);
+      .timeline-return { margin-top: 4px; }
+    }
+  }
+}
+@media (max-width: 420px) {
+  .timeline .item-year, .year-tools { gap: 8px; }
+  .year-picker summary { min-width: 0; gap: 4px; }
+}
+@media (max-width: 359px) {
+  .year-count { font-size: 12px; }
+  .year-tools { font-size: 13px; }
+  .year-picker summary { gap: 2px; }
+  .year-picker summary svg { width: 10px; }
+  .archive-view:has(.timeline-year[open]) .item-year::after { display: none; }
 }

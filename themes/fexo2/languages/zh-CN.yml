@@ -27,4 +27,26 @@ visits_suffix: " 次"
 toggle_theme: 切换深色模式
 copy: 复制
 copied: 已复制
-switch_language: 切换到英文站
+switch_language: EN · 切换到英文站
+home_link: 首页
+all_posts: 全部文章
+nav_label: 站点导航
+back_top: 返回顶部
+search_placeholder: 搜索文章、标签或正文
+search_loading: 正在搜索正文…
+search_empty: 没有找到匹配的文章，试试其他关键词。
+search_error: 正文索引加载失败，仍可搜索标题和主题。
+search_count: 找到 %s 篇文章
+archive_summary: 按时间浏览放之的安全架构、AI 工程笔记和生活随笔。
+topic_summary: 浏览「%s」下的文章，按发表时间从新到旧排列。
+project_empty: 暂无公开项目
+expand_diagram: 放大图表
+collapse_diagram: 缩回图表
+jump_year: 历年
+year_count: "%s 篇"
+year_one: "%s 篇"
+filter_topics: 分类与标签
+more_tags: "其他 %s 个标签"
+expand_years: 展开全部
+collapse_years: 收起全部
+more_results: 显示更多结果

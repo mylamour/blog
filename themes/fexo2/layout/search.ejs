@@ -1,18 +1,54 @@
-<div class="content content-search">
-  <%- partial('_partial/component/page-header', {location: __('location.search')}) %>
-  <div class="wrap-search-box">
-    <div class="search-box">
-      <input id="input-search"  class="input-search" type="text" placeholder="search">
-      <i class="icon-search"></i>
-    </div>
+<div class="journal-search">
+  <h1 class="visually-hidden"><%= __('search') %></h1>
+  <div class="search-field" role="search">
+    <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5"/></svg>
+    <input id="input-search" type="search" autocomplete="off" aria-label="<%= __('search') %>"
+      placeholder="<%= __('search_placeholder') %>" aria-controls="list-search">
   </div>
-
-  <ul id="list-search" class="list-search">
-    <% if(theme.search_slogan.isShow) { %>
-      <li class="tip"><%= theme.search_slogan.text%></li>
+  <div class="search-choices">
+    <div id="chosen-topics"></div>
+    <button id="toggle-topics" type="button" aria-expanded="true" aria-controls="search-topics" hidden><%= __('filter_topics') %></button>
+  </div>
+  <div id="search-topics">
+    <% function option(topic, kind) { %>
+      <a href="<%= url_for(topic.path) %>" data-kind="<%= kind %>" data-topic="<%= topic.name %>">
+        <%= topic.name %> <small><%= topic.length %></small>
+      </a>
     <% } %>
-  </ul>
-
+    <% ['categories','tags'].forEach(function(kind) {
+      var topics = site[kind].sort({length: -1, name: 1}).toArray();
+      var first = kind === 'tags' ? 10 : topics.length;
+    %>
+      <section>
+        <h2><%= __(kind) %> <small><%= topics.length %></small></h2>
+        <div class="search-options">
+          <% topics.slice(0, first).forEach(function(topic) { option(topic, kind); }); %>
+        </div>
+        <% if (topics.length > first) { %>
+          <details>
+            <summary><%= __('more_tags', topics.length - first) %></summary>
+            <div class="search-options">
+              <% topics.slice(first).forEach(function(topic) { option(topic, kind); }); %>
+            </div>
+          </details>
+        <% } %>
+      </section>
+    <% }) %>
+  </div>
+  <p id="search-status" role="status" data-loading="<%= __('search_loading') %>"
+    data-empty="<%= __('search_empty') %>" data-error="<%= __('search_error') %>"
+    data-count="<%= __('search_count', '{count}') %>"></p>
+  <ul id="list-search"></ul>
+  <button type="button" id="search-more" aria-controls="list-search" hidden><%= __('more_results') %></button>
 </div>
-
-<%- partial('_partial/component/back-top', {showBacktop: theme.backtop.about}) %>
+<% /* Topic browsing only needs headings. Load the larger full-text index on input. */
+  var entries = site.posts.sort('-date').map(function(post) {
+    return {
+      url: url_for(post.path), title: post.title,
+      categories: post.categories.map(function(topic) { return topic.name; }),
+      tags: post.tags.map(function(topic) { return topic.name; })
+    };
+  });
+%>
+<script type="application/json" id="topic-index"><%- JSON.stringify(entries).replace(/</g,'\\u003c') %></script>
+<%- partial('_partial/component/back-top', {showBacktop: true}) %>

@@ -10,6 +10,12 @@ avatar: /images/avatar.png
 # Optional WebP alternative for the avatar above; leave blank for custom or remote avatars without a paired WebP file.
 avatar_webp: /images/avatar.webp
 
+# Shared by the contact links and the Person metadata on both About pages.
+contact:
+  github: https://github.com/mylamour
+  linkedin: https://www.linkedin.com/in/zhaokunpeng/
+  email_base64: ZnpAY2lzby5jaGF0
+
 # Set favicon
 favicon: /favicon.ico
 
@@ -24,7 +30,7 @@ home_nav:
   - name: 笔记
     url: /blog/
     icon: icon-text
-    target_blank: true
+    target_blank: false
   - name: 书单
     url: https://iread.fz.cool
     icon: icon-list
@@ -32,26 +38,26 @@ home_nav:
   - name: 关于
     url: /about/
     icon: icon-user
-    target_blank: true
+    target_blank: false
   - name: 订阅
     url: /atom.xml
     icon: icon-rss
-    target_blank: true
+    target_blank: false
 
 # config page nav
 page_nav:
   - name: 搜索
     url: /search/
-    target_blank: true # 在新页面打开
+    target_blank: false
   - name: 分类
     url: /category/
-    target_blank: true
+    target_blank: false
   - name: 标签
     url: /tag/
-    target_blank: true
+    target_blank: false
   - name: 订阅
     url: /atom.xml
-    target_blank: true # 在新页面打开
+    target_blank: false
 
 page_nav_style: ROUND_RECT  # CIRCLE|ROUND_RECT
 
@@ -73,7 +79,7 @@ post:
   header_align: LEFT # LEFT|CENTER
   showToc: true # true|false
   showComments: true # Set to true to show comments
-  open_in_new_window: true
+  open_in_new_window: false
   show_prev_next: false
 
 # =========================================================
@@ -88,7 +94,7 @@ home_background_scheme: light # dark、light
 blog_name_font_familiy: FZShuSong
 # blog_name_font_familiy: Helvetica
 # blog_name_font_familiy: TESTFONT
-init_page_content: HOME_NAV # HOME_NAV | POST
+init_page_content: POST # HOME_NAV | POST
 
 
 # =========================================================

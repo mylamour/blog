@@ -1,70 +1,48 @@
 .item-post {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr);
+  gap: 14px;
+  align-items: baseline;
   position: relative;
   padding-left: 20px;
-  margin-bottom: 15px;
-  
+  margin-bottom: 10px;
+  line-height: 1.6;
+
   &:before {
     position: absolute;
-    top: 50%;
+    top: 23px;
     left: -2px;
     width: 8px;
     height: 8px;
-    margin-top: -4px;
-    margin-left: -4px;
-    content: ' ';
+    margin: -4px 0 0 -4px;
+    content: '';
     border-radius: 50%;
     background: #ddd;
   }
-  
+
   .post-date {
-    font-size: 12px;
-    display: inline-block;
-    min-width: 10px;
-    // margin-right: 30px;
-    color: #888;
+    font-size: 13px;
+    color: #71675e;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
-  
+
   .post-title {
+    padding: 10px 0;
     font-size: 16px;
     font-weight: normal;
-    position: relative;
-    display: inline-block;
-    transition-duration: .5s;
-    color: #e94822;
-    vertical-align: middle;
-    text-overflow: ellipsis;
-    max-width: 430px;
-    white-space: nowrap;
-    overflow: hidden;
-    margin-left: 15px;
-
-    transition-propety: background-color;
-    &:hover {
-      color: $link-hover-color;
-    }
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 }
 
-@media screen and (min-width: 400px) and (max-width: 500px) {
-  .item-post {
-    .post-title {
-      max-width: 330px;
-    }
-  }
-}
+html[lang="en"] .item-post { grid-template-columns: 3.5em minmax(0, 1fr); }
 
-@media screen and (min-width: 320px) and (max-width: 399px) {
+@media screen and (max-width: 767px) {
   .item-post {
-    .post-title {
-      max-width: 250px;
-    }
-  }
-}
-
-@media screen and (max-width: 319px) {
-  .item-post {
-    .post-title {
-      max-width: 200px;
-    }
+    gap: 10px;
+    padding: 0;
+    margin-bottom: 2px;
+    .post-title { padding: 12px 0; }
   }
 }

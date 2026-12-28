@@ -10,7 +10,7 @@ translated: true
 
 # 0x00 Preface
 
-Six years ago I started documenting "architecture" knowledge on this blog (see [#Security Architecture tag](https://fz.cool/tag/#%E5%AE%89%E5%85%A8%E6%9E%B6%E6%9E%84)). Three years ago my thinking on enterprise security had mostly solidified (see [My Enterprise Cyber Security Architecture](https://fz.cool/MY-Enterprise-Cyber-Security-Architecture/)). Years passed — there was hesitation, there was doubt. A slow horse that keeps going still covers the distance. Today, I want to talk again about how I understand enterprise security — or put another way, what it means to me to be a security architect.
+Six years ago I started documenting "architecture" knowledge on this blog (see [#Security Architecture tag](/tags/security-architecture/)). Three years ago my thinking on enterprise security had mostly solidified (see [My Enterprise Cyber Security Architecture](https://fz.cool/MY-Enterprise-Cyber-Security-Architecture/)). Years passed — there was hesitation, there was doubt. A slow horse that keeps going still covers the distance. Today, I want to talk again about how I understand enterprise security — or put another way, what it means to me to be a security architect.
 
 # 0x01 Security Design Principles Through Architecture Evolution
 

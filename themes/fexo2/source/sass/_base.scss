@@ -1,10 +1,16 @@
 body, .smooth-container { scroll-behavior: smooth }
 html,
 body {
-  font-family: 'FZShuSong','Roboto', Verdana, "Open Sans", "Helvetica Neue", "Helvetica", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans CN", "WenQuanYi Micro Hei", Arial, sans-serif;
+  font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: rgba(0,0,0,0);
   width: 100%;
+}
+html[lang="en"] body {
+  font-family: Georgia, "Palatino Linotype", serif;
+}
+html[lang="zh-CN"] .content-home {
+  font-family: 'FZShuSong', serif;
 }
 html {
   overflow: hidden;
@@ -15,8 +21,7 @@ pre,
 samp {
   font-family: PingFangSC-Regular, 'Roboto', Verdana, "Open Sans", "Helvetica Neue", "Helvetica", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans CN", "WenQuanYi Micro Hei", Arial, sans-serif;
 }
-*,
- {
+* {
   box-sizing: border-box;
 }
 a {

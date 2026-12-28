@@ -1,11 +1,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { execFile } = require('node:child_process');
+const Hexo = require('hexo');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
-const { promisify } = require('node:util');
+const { JSDOM } = require('jsdom');
 const test = require('node:test');
 const ejs = require('hexo-renderer-ejs/node_modules/ejs');
 const {
@@ -13,6 +13,7 @@ const {
   buildRouteIndex,
   resolveLocalReference,
   validateGeneratedLinks,
+  validateListingCounts,
   validateHtmlPage,
   validateSitemap,
   validateAtom,
@@ -20,21 +21,25 @@ const {
 } = require('../lib/generated-audit');
 const { buildInventory, parsePostSource } = require('../lib/content-inventory');
 const { SITES, postPath } = require('../lib/site-policy');
+const { topicsFor } = require('../lib/topics');
 
-const execFileAsync = promisify(execFile);
 const repositoryRoot = path.resolve(__dirname, '..');
 
-async function buildEnglishSite() {
-  await execFileAsync(
-    path.join(repositoryRoot, 'node_modules', '.bin', 'hexo'),
-    ['clean'],
-    { cwd: repositoryRoot }
-  );
-  await execFileAsync(
-    path.join(repositoryRoot, 'node_modules', '.bin', 'hexo'),
-    ['generate', '--bail', '--config', '_config.yml,_config.en.yml'],
-    { cwd: repositoryRoot }
-  );
+async function buildEnglishSite(t) {
+  // Prebuild also runs this test on the Chinese deployment. Keep all English
+  // output, the database and the merged config out of the publish directory.
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'english-site-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const site = new Hexo(repositoryRoot, {
+    config: '_config.yml,_config.en.yml', output: root, silent: true
+  });
+  await site.init();
+  site.public_dir = path.join(root, 'public') + path.sep;
+  // Simulate a source plugin reading locals before all posts have loaded.
+  site.locals.get('posts');
+  await site.call('generate', { bail: true });
+  await site.exit();
+  return site.public_dir;
 }
 
 function codes(diagnostics) {
@@ -249,9 +254,9 @@ test('Chinese generated post matching preserves the tracked filename slug', () =
   })).includes('GEN_HTML_CANONICAL'), true);
 });
 
-test('seven shared landing pages require alternates while taxonomy detail pages forbid them', () => {
+test('shared landing pages require alternates while taxonomy detail pages forbid them', () => {
   const inventory = buildInventory([]);
-  for (const route of ['/', '/blog/', '/about/', '/search/', '/category/', '/tag/', '/project/']) {
+  for (const route of ['/', '/blog/', '/about/', '/story/', '/search/', '/category/', '/tag/', '/project/']) {
     const canonical = `${SITES.zh.origin}${route}`;
     const alternate = `${SITES.en.origin}${route}`;
     const html = pageHtml({
@@ -413,7 +418,7 @@ test('generated English audit composes links, redirect contract, and English 404
     xDefault: `${SITES.en.origin}/`
   }).replace('</body>', '<a href="/historical-missing">legacy</a></body>');
   await fs.writeFile(path.join(root, 'index.html'), home);
-  for (const route of ['/blog/', '/about/', '/search/', '/category/', '/tag/', '/project/']) {
+  for (const route of ['/blog/', '/about/', '/story/', '/search/', '/category/', '/tag/', '/project/']) {
     const directory = path.join(root, route.slice(1));
     await fs.mkdir(directory, { recursive: true });
     await fs.writeFile(path.join(directory, 'index.html'), pageHtml({
@@ -444,18 +449,161 @@ test('generated English audit composes links, redirect contract, and English 404
   ]);
 });
 
-test('English entry pages generate a Story route and a self-contained 404', async () => {
-  await buildEnglishSite();
+test('the home year and picker follow the published archive across a calendar boundary', async () => {
+  const template = await fs.readFile(path.join(repositoryRoot, 'themes/fexo2/layout/archive.ejs'), 'utf8');
+  const current = new Date().getFullYear();
+  const years = [current, current, current + 1];
+  const posts = {
+    length: years.length,
+    each: visit => years.forEach(year => visit({ date: { year: () => year } }))
+  };
+  const home = JSDOM.fragment(ejs.render(template, {
+    site: { posts }, page: { posts }, config: { archive_dir: 'blog' },
+    is_home: () => true, url_for: value => '/' + value, __: key => key, partial: () => ''
+  }));
+  assert.equal(home.querySelector('.timeline-year').id, 'year-' + Math.max(...years));
+  for (const link of home.querySelectorAll('.year-picker a:not(.all-link)')) {
+    const year = Number(link.querySelector('span').textContent);
+    assert.equal(link.querySelector('small').textContent, '(' + years.filter(y => y === year).length + ')');
+  }
+});
 
-  const story = await fs.readFile(path.join(repositoryRoot, 'public', 'story', 'index.html'), 'utf8');
+test('listing checks follow the published links and detect stale counts and wrong topic membership', () => {
+  const year = new Date().getFullYear();
+  const articles = [
+    { url: '/first/', tags: ['AI'], categories: ['Notes'] },
+    { url: '/second/', tags: ['AI'], categories: [] }
+  ];
+  const pages = new Map();
+  const put = (route, html) => pages.set(route, { document: JSDOM.fragment(html) });
+  const list = posts => posts.map(p => `<li class="item-post"><a href="${p.url}"></a></li>`).join('');
+  const timeline = `<div class="timeline"><section id="year-${year}" class="timeline-year">
+    <span class="year-count">${articles.length} 篇</span>${list(articles)}</section></div>`;
+  put('/', timeline);
+  put('/blog/', timeline);
+  put('/blog/' + year + '/', timeline);
+  let filters = '';
+  for (const [kind, label, index] of [['tags', 'AI', '/tag/'], ['categories', 'Notes', '/category/']]) {
+    const href = '/' + kind + '/' + label + '/';
+    const subset = articles.filter(post => post[kind].includes(label));
+    const count = `<span class="topic-count">${subset.length}</span>`;
+    put(index, `<a class="topic-link" href="${href}">${count}</a>`);
+    put(href, `<h1>${label} ${count}</h1>${list(subset)}`);
+    filters += `<a href="${href}" data-topic="${label}" data-kind="${kind}"><small>${subset.length}</small></a>`;
+  }
+  put('/search/', `<div id="search-topics">${filters}</div>
+    <script id="topic-index" type="application/json">${JSON.stringify(articles)}</script>`);
+  assert.deepEqual(validateListingCounts(pages), []);
+  pages.get('/').document.querySelector('.year-count').textContent = '0 篇';
+  pages.get('/tag/').document.querySelector('.topic-count').textContent = '0';
+  pages.get('/categories/Notes/').document.querySelector('a').href = articles[1].url;
+  pages.get('/search/').document.querySelector('small').textContent = '0';
+  const errors = validateListingCounts(pages);
+  assert.deepEqual(errors.map(error => error.location.file).sort(), ['/', '/categories/Notes/', '/search/', '/tag/']);
+});
+
+test('English entry pages, topic navigation and indexing', async t => {
+  const output = await buildEnglishSite(t);
+
+  const story = await fs.readFile(path.join(output, 'story', 'index.html'), 'utf8');
   assert.match(story, /<title>My Story/);
+  const storyPage = new JSDOM(story).window.document;
+  assert.equal(storyPage.querySelector('.lang-switch a').href, 'https://fz.cool/story/');
+  assert.ok(storyPage.querySelector('article.journal-about h1'));
+  assert.equal(storyPage.querySelector('.profile-links'), null);
 
-  const notFound = await fs.readFile(path.join(repositoryRoot, 'public', '404.html'), 'utf8');
+  const notFound = await fs.readFile(path.join(output, '404.html'), 'utf8');
   assert.match(notFound, /<h1>The path ends here<\/h1>/);
   assert.match(notFound, /<a href="\/">Home<\/a>/);
   assert.match(notFound, /<a href="\/blog\/">All posts<\/a>/);
   assert.match(notFound, /<a href="\/search\/">Search<\/a>/);
   assert.doesNotMatch(notFound, /Chinese only|fz\.cool/);
+
+  const readPage = async route => new JSDOM(
+    await fs.readFile(path.join(output, route, 'index.html'), 'utf8')
+  ).window.document;
+  const home = await readPage('/');
+  assert.equal(home.querySelector('h1').textContent.trim(), 'I');
+  assert.match(home.title, /Felix Zhao/);
+  const archive = await readPage('/blog/');
+  const years = [...archive.querySelectorAll('.timeline-year')];
+  const linksFor = node => [...node.querySelectorAll('.item-post a')].map(link => link.getAttribute('href'));
+  assert.ok(years.length > 1);
+  assert.ok(archive.querySelector('.year-tools button.year-fold[hidden][data-open][data-close]'));
+  assert.equal(archive.querySelector('.timeline > h1.visually-hidden').textContent, 'All posts');
+  assert.equal(archive.querySelector('.year-tools h1, .year-tools .year-count'), null);
+  assert.equal(archive.querySelector('.year-picker .all-link').textContent, 'All posts · ' + linksFor(archive).length);
+  assert.ok(years.every(group => group.matches('details[open]') && group.querySelector('summary .item-year')));
+  assert.equal(home.querySelector('.year-fold'), null);
+  assert.deepEqual([...home.querySelectorAll('.year-picker small')].map(el => el.textContent),
+    years.map(group => '(' + linksFor(group).length + ')'));
+  const yearPaths = years.map(group => '/blog/' + group.id.slice(5) + '/');
+  assert.deepEqual([...home.querySelectorAll('.year-picker a')].map(a => a.getAttribute('href')), [...yearPaths, '/blog/']);
+  assert.equal(home.querySelectorAll('.timeline-year').length, 1);
+  const selected = home.querySelector('.timeline-year').id;
+  assert.equal(selected, years[0].id);
+  assert.deepEqual(linksFor(home), linksFor(years[0]));
+  assert.equal(home.querySelector('.timeline-return').getAttribute('href'), '/blog/#' + selected);
+  assert.equal(archive.querySelector('.timeline-return').hash, '#page-top');
+  const older = await readPage(yearPaths[1]);
+  assert.deepEqual(linksFor(older), linksFor(years[1]));
+  assert.equal(older.querySelector('.year-picker [aria-current]').getAttribute('href'), yearPaths[1]);
+  assert.equal(older.querySelector('.lang-switch a').href, 'https://fz.cool' + yearPaths[1]);
+  const about = await readPage('/about/');
+  assert.equal(about.querySelectorAll('h1').length, 1);
+  assert.ok(about.querySelector('.journal-about p'));
+  assert.equal(about.querySelectorAll('.journal-about a[href="/story/"]').length, 1);
+  assert.ok(about.querySelector('.journal-nav [aria-current][href="/about/"]'));
+  const person = JSON.parse(about.querySelector('.journal-about script[type="application/ld+json"]').textContent);
+  assert.equal(person['@type'], 'Person');
+  assert.equal(person.url, about.querySelector('link[rel="canonical"]').href);
+  const profiles = [...about.querySelectorAll('.profile-links a[rel="me"]')];
+  assert.deepEqual(profiles.map(link => link.textContent), ['GitHub', 'LinkedIn']);
+  assert.deepEqual(person.sameAs, [...profiles, about.querySelector('.lang-switch a')].map(link => link.href));
+  assert.ok(about.querySelector('button.copy-email[hidden][data-address]'));
+  assert.ok(about.querySelector('.email-result[role="status"]'));
+  assert.equal(about.querySelectorAll('.article-meta, #toc').length, 0);
+  assert.equal(home.querySelectorAll('#themeToggle').length, 1);
+  assert.equal(home.querySelectorAll('.lang-switch').length, 1);
+  assert.ok(home.querySelector('.journal-nav a[href="/search/"]'));
+  assert.ok(home.querySelector('.journal-nav a[href="/about/"]'));
+  assert.ok(home.querySelector('.journal-mark img[loading="eager"]'));
+  for (const date of home.querySelectorAll('.item-post time')) {
+    assert.match(date.textContent, /^[A-Za-z]{3} [0-9]{1,2}$/);
+    assert.ok(date.getAttribute('datetime'));
+  }
+  const search = await readPage('/search/');
+  assert.ok(search.querySelector('button#search-more[hidden][aria-controls=list-search]'));
+  const headings = JSON.parse(search.querySelector('#topic-index').textContent);
+  assert.equal(headings.length, archive.querySelectorAll('.item-post').length);
+  for (const link of search.querySelectorAll('#search-topics a[data-topic]')) {
+    const matches = headings.filter(post => post[link.dataset.kind].includes(link.dataset.topic));
+    assert.equal(matches.length, Number(link.querySelector('small').textContent));
+  }
+  const index = await readPage('/tag/');
+  assert.ok(index.querySelector('.site-nav a[aria-current="page"][href="/tag/"]'));
+  for (const node of index.querySelectorAll('.topic-link span:first-child')) {
+    assert.deepEqual(topicsFor(node.textContent), [node.textContent]);
+  }
+  const topic = '/tags/security-architecture/';
+  const count = Number(index.querySelector(`a[href="${topic}"] .topic-count`).textContent);
+  const detail = await readPage(topic);
+  const links = [...detail.querySelectorAll('.item-post a')].map(a => a.getAttribute('href'));
+  assert.ok(count > 0);
+  assert.equal(links.length, count);
+  assert.equal(new Set(links).size, count);
+  const article = await readPage(links[0]);
+  assert.equal(article.querySelectorAll('h1').length, 1);
+  assert.ok(article.querySelector(`.article-topics a[href="${topic}"]`));
+  const sitemap = await fs.readFile(path.join(output, 'sitemap.xml'), 'utf8');
+  assert.ok(sitemap.includes('<loc>https://iami.xyz/blog/</loc>'));
+  assert.ok(sitemap.includes(`<loc>https://iami.xyz${topic}</loc>`));
+  assert.doesNotMatch(sitemap, /<loc>https:\/\/iami\.xyz\/(search|project)\//);
+  const posts = JSON.parse(await fs.readFile(path.join(output, 'search.json'), 'utf8'));
+  assert.deepEqual(
+    posts.map(post => post.url).sort(),
+    [...archive.querySelectorAll('.item-post a')].map(a => a.getAttribute('href')).sort()
+  );
 });
 
 test('avatar templates use a WebP source only when it is explicitly paired with the fallback avatar', async () => {
@@ -470,10 +618,11 @@ test('avatar templates use a WebP source only when it is explicitly paired with 
     const withoutWebp = ejs.render(template, {
       theme: { avatar: customAvatar, blog_name: '', slogan: '', home_nav: [] },
       location: '',
+      __: key => key,
       page: {},
       partial: () => ''
     });
-    assert.match(withoutWebp, new RegExp(`<img src="${customAvatar}" alt=""`));
+    assert.match(withoutWebp, new RegExp(`<img [^>]*src="${customAvatar}" alt=""`));
     assert.doesNotMatch(withoutWebp, /<source\s+srcset=/);
 
     const withWebp = ejs.render(template, {
@@ -485,11 +634,12 @@ test('avatar templates use a WebP source only when it is explicitly paired with 
         home_nav: []
       },
       location: '',
+      __: key => key,
       page: {},
       partial: () => ''
     });
     assert.match(withWebp, /<picture>/);
     assert.match(withWebp, /<source\s+srcset="\/images\/custom-avatar\.webp"\s+type="image\/webp"\s*\/>/);
-    assert.match(withWebp, new RegExp(`<img src="${customAvatar}" alt=""`));
+    assert.match(withWebp, new RegExp(`<img [^>]*src="${customAvatar}" alt=""`));
   }
 });

@@ -1,18 +1,20 @@
 ---
 layout: post
 title: "What I Learned from Building an AI Security Product"
-description: "From vibe-coded engineering and the architecture skeleton to enterprise agent governance and commercial delivery: reflections on the problems inside an Agentic security platform."
+description: "We split an AI security platform into four systems too early. I revisit 20 questions about coding with agents, designing the architecture, and controlling what agents can do."
 categories: CTO
 tags: [Security Architecture, AI Software Engineering, Agentic SDLC, AI Coding, Vibe Coding, Entrepreneurship, Growth]
 keywords: [Product, Architecture, Design, Agent, Agentic, Security Products, Security Architecture, Startup Experience, Lessons Learned]
 translated: true
 ---
 
-The previous post, [A Late-Night Reflection: What Starting Up Taught Me](https://iami.xyz/lessons-01-learn-from-build-an-ai-native-startup/), was about lessons from the startup, the customers, and the channels. This one comes back to engineering and the product itself: from building a system with pure vibe coding, to the architectural trade-offs and governance boundaries of an enterprise Agentic security platform. It is also a look at what I can still do in the AI era. // While writing the Q&A for this piece, I kept turning over another note, *Technology and Value*: **How does technology create value? How does that value get commercialized? And how does capital earn a fair return from that commercialization?**
+If I built this platform again, I’d still draw clear boundaries between learning, control, data, and execution. I’d wait for customer feedback before turning those boundaries into four separate systems. We split them too early and spent too much time connecting code across repositories.
+
+[My previous post](/lessons-01-learn-from-build-an-ai-native-startup/) covered the startup, our customers, and our sales channels. Here I revisit 20 questions about building the product with coding agents. I kept coming back to three more questions as I wrote. How does technology create value? How do we turn that value into a business? And how do investors earn a fair return?
+
+[Watch the product demo](https://x.com/iamixyz/status/2123641597636341877/video/1)
 
 A few names come up below, so here they are up front: `X-Pulsar` is the control plane and the product's main entry, `X2-Sea` is the security data lake and the fact base, `X2-Halo` is the unified execution sandbox, `X2-Orbit` is the evaluation benchmark, and `SuperNova` is the penetration team built on the platform's multi-agent mechanism.
-
-Here is an earlier cut of the product introduction: https://x.com/iamixyz/status/2123641597636341877/video/1
 
 ## How Is Vibe Coding Actually Useful?
 
@@ -148,7 +150,7 @@ In engineering practice, an upfront Grant alone is not enough. Control has to be
 
 Outside governance, model intelligence and output reliability still matter enormously. Different models obey contract layers very differently: strong models follow structured conventions reliably, while weak models break them even inside a well-designed harness. Flip that around: **any boundary you can lock down with deterministic code (schema validation, strict parameter constraints, explicit tool allowlists, fixed state machines) should never rely on asking the model nicely in a prompt.** In multi-agent workflows and task orchestration, you also have to handle async coordination and locking when multiple workers touch the same target files.
 
-<!-- ### AI Capability Boundaries and Engineering Reality -->
+### AI Capability Boundaries and Engineering Reality
 
 Q9: Can long context windows replace RAG and external memory?
 
@@ -319,3 +321,7 @@ Real defense in depth has to live in system boundaries:
 * **Target-bound Grants and deterministic validation:** Bind authorization to exact targets and canonical parameters so a hijacked model cannot swap targets at execution time.
 
 On our side, the untrusted-data fence (scoped honestly as prompt hygiene, not a security boundary), the shared blackboard's refusal to commit a decision from untrusted external content, and server-side resolution of the tenant boundary were reasonably solid. Looking back through the code, two hard gaps were still there. The safety interceptor still treated a tool as read-only when its name contained `read`, `get`, or `check`, which is much more brittle than an explicit capability allowlist; everything outside that list should default to `mutating`. And the interactive main path was still sitting on `shadow` instead of `enforce`, so the exfiltration boundary for the "internal read + outbound web read" combination was never fully closed.
+
+---
+
+Next in the series · [Meeting Myself](/lessons-03-meet-yourself/)

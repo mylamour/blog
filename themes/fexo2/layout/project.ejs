@@ -1,21 +1,17 @@
-<div class="content content-project">
+<div class="content content-project topics">
   <%- partial('_partial/component/page-header', {location: __('location.projects')}) %>
-
-  <ul class="project-list">
-    <% theme.project.forEach(function(item, i){ %>
-      <li class="project-item">
-
-        <i class="dot dot-<%= i % 5%> "></i>
-
-        <div class="text">
-          <a class="project-url" href="<%= item.url || ''%>" rel="noopener noreferrer" target="_blank"><%= item.name || ''%></a>
-          <span class="intro">- <%= item.intro || ''%></span>
-        </div>
-
-      </li>
-    <% }) %>
-  </ul>
-
+  <h1><%= __('location.projects') %></h1>
+  <% var projects = theme.project.filter(function(item) { return item.name && item.url; }); %>
+  <% if (projects.length) { %>
+    <ul class="project-list">
+      <% projects.forEach(function(item) { %>
+        <li class="project-item">
+          <a class="project-url" href="<%= item.url %>"><%= item.name %></a>
+          <% if (item.intro) { %><span class="intro"><%= item.intro %></span><% } %>
+        </li>
+      <% }) %>
+    </ul>
+  <% } else { %>
+    <p><%= __('project_empty') %> · <a class="topics-all" href="/blog/"><%= __('all_posts') %></a></p>
+  <% } %>
 </div>
-
-<%- partial('_partial/component/back-top', {showBacktop: theme.backtop.project}) %>

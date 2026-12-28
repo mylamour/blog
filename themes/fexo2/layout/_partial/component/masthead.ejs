@@ -1,0 +1,43 @@
+<% var searching = page.layout === 'search'; %>
+<header class="masthead">
+  <a class="journal-mark" href="/" aria-label="<%= __('home_link') %>">
+    <picture>
+      <% if (theme.avatar_webp) { %><source srcset="<%= theme.avatar_webp %>" type="image/webp" /><% } %>
+      <img width="60" height="60" loading="eager" fetchpriority="high" src="<%= theme.avatar %>" alt="" />
+    </picture>
+  </a>
+  <% if (is_home()) { %>
+    <h1 class="journal-name"><%= theme.blog_name %></h1>
+  <% } else { %>
+    <a class="journal-name" href="/"><%= theme.blog_name %></a>
+  <% } %>
+  <p class="journal-slogan"><%= theme.slogan %></p>
+  <nav class="journal-nav" aria-label="<%= __('nav_label') %>">
+    <% if (searching) { %>
+      <a href="<%= theme.init_page_content === 'POST' ? '/' : '/blog/' %>"><span aria-hidden="true">←</span><%= __('location.blog') %></a>
+    <% } else { %>
+      <a href="/search/">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/></svg>
+        <%= __('search') %>
+      </a>
+    <% } %>
+    <% theme.home_nav.forEach(function (item) { if (item.url === '/blog/') return; %>
+      <a href="<%= item.url %>"<% if (is_current(item.url, true)) { %> aria-current="page"<% } else if (page.layout === 'about' && item.url === '/about/') { %> aria-current="location"<% } %><% if (item.target_blank) { %> target="_blank" rel="noopener noreferrer"<% } %><% if (item.short_name) { %> title="<%= item.name %>"<% } %>><%= item.short_name || item.name %></a>
+    <% }) %>
+  </nav>
+  <div class="journal-tools">
+    <%
+      // Journal pages share paths across editions. Only some years have translations.
+      var paired = !page.year || (!page.month && page.posts.toArray().some(function(post) {
+        return post.translated === true;
+      }));
+      var target = paired ? url_for(page.path || '/').replace(/index\.html$/, '') : '/';
+    %>
+    <span class="lang-switch">
+      <a href="<%= config.alt_lang_url + target %>" lang="<%= config.alt_lang %>"
+         <% if (paired) { %>rel="alternate" hreflang="<%= config.alt_lang %>"<% } %>
+         aria-label="<%= __('switch_language') %>"><%= config.alt_lang === 'en' ? 'EN' : '中文' %></a>
+    </span>
+    <%- partial('theme-toggle') %>
+  </div>
+</header>

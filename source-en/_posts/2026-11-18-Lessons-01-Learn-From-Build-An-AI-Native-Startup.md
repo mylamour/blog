@@ -10,7 +10,7 @@ translated: true
 
 <!-- Starting Point → Customers → Product → Value Chain & Team → Outcome → Open Questions. **Facts**, **judgments at the time**, **current assessments**, and **future actions**. Perspectives for reflection: Investors, channel partners, customers, teammates, and outside observers. -->
 
-> Why did I believe in it back then?
+## Why did I believe in it back then?
 
 Q1: Why did I decide to start a business?
 
@@ -28,7 +28,7 @@ Q3: How was that claim about channels supposed to be checked? Was it?
 
 A: One customer did sign for the product we had built ourselves. Beyond that, it never occurred to us to check the other leads. We trusted the years of working with the founder.
 
-> Who is buying, and what are they actually buying?
+## Who is buying, and what are they actually buying?
 
 Q4: What are customers actually buying?
 
@@ -57,7 +57,7 @@ Beyond that:
 * Buyers are restrained about using agents. Some customers copied their expectations for agent control straight from the specifications in [OWASP/APTS](https://github.com/OWASP/APTS/) and wanted the platform's agents to reach that bar.
 * On how users think: acceptance of AI is only part of it. Some customers barely trust AI and want everything under their control. Some expect far too much, and want every task done by an agent, ideally in one sentence or one click, with no configuration at all. What they expect is often unsupported by anything they actually have. They want the agent to follow the company's own rules, but those rules were never written down as an SOP. How is the agent supposed to know rules that exist only "inside the company"?
 
-> What product are you actually selling?
+## What product are you actually selling?
 
 Q6: If a general-purpose coding agent can already do the work, why build your own?
 
@@ -79,7 +79,7 @@ Q8: How do you choose among new technology and buzzwords?
 
 A: Coining buzzwords in engineering, and chasing fashion, does not help. In the AI era, new terms and new tricks arrive in a flood. Chasing every hot topic is a way to fail. Pay more attention to where your own product sits, and to whether you have the resources to make its advantages stronger. If the focus is an Agentic Security Platform, do not go deep on model tuning. There is no need to chase buzzwords such as Jev, AI-assisted SDLC, or harness. Choose what fits the platform and what can accumulate over a long time. Chasing the new term, or the new technique, rarely ends well. A founder hears "ontology" and asks what our ontology is. He hears "Jev" and asks whether it shows up in SOC scenarios. Stay with the groundwork and the practice you actually need, and you usually find you had already done the thing before the word appeared, in product features and in engineering. We were building an Agentic SDLC before Company A had published on it. When we started on Agentic SOC, most of what was around was still n8n, or an agent plus MCP.
 
-> Who builds it, and who sells it?
+## Who builds it, and who sells it?
 
 Q9: What matters besides the product?
 
@@ -103,7 +103,7 @@ A: My instinctive answer: if a super-team means a large organization, super-indi
 
 I still hope the shape of a team changes before long. A data expert, a full-stack developer for agents, a platform security expert, and a product expert: each one already a team inside their own field, then combined, and working with agents to multiply the effect again.
 
-> How did it stop, and why?
+## How did it stop, and why?
 
 Q12: The first time it felt like it would not work
 
@@ -142,3 +142,7 @@ On the team:
 * If you demand expertise and the ability to learn from some teams, while letting others stay a slapdash operation because you cannot hold them to a standard, they never grow, and the failure comes faster.
 
 Last of all, accept uncertainty. How things unfold is full of it: the work, the deals, how the team fits together. See the uncertainty, work on it, and accept it too.
+
+---
+
+Next in the series · [What I Learned from Building an AI Security Product](/lessons-02-learn-from-build-an-agentic-security-platform/)

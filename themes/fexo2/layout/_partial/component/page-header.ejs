@@ -7,21 +7,21 @@
     </div>
   <% } %>
 
-  <!-- <%- partial('toolbox') %> -->
+
 
   <div class="box-blog-info">
-    <a class="avatar" href="/">
+    <a class="avatar" href="/" aria-label="<%= __('home_link') %>">
       <picture>
         <% if (theme.avatar_webp) { %>
           <source srcset="<%= theme.avatar_webp %>" type="image/webp" />
         <% } %>
-        <img src="<%= theme.avatar %>" alt="" />
+        <img width="70" height="70" loading="eager" fetchpriority="high" src="<%= theme.avatar %>" alt="" />
       </picture>
     </a>
     <div class="info">
-      <h3 class="name" style="font-family: <%= theme.blog_name_font_familiy || 'calligraffittiregular' %>">
+      <div class="name" style="font-family: <%= theme.blog_name_font_familiy || 'calligraffittiregular' %>">
         <%= theme.blog_name %>
-      </h3>
+      </div>
       <div class="slogan">
         <%= theme.slogan %>
       </div>

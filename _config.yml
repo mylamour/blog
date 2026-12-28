@@ -4,13 +4,15 @@
 
 sitemap:
   path: sitemap.xml
-  tags: false
-  categories: false
+  template: config/sitemap.xml
+  tags: true
+  categories: true
 
 # Site
-title: 開新小室|放之
+title: 開新小室 | 放之
+home_title: 開新小室 | 放之的安全架构与 AI 工程笔记
 subtitle: 吾生也有涯, 而知也无涯
-description: 放之的个人博客,记录一个信息安全架构师的成长过程,也会有些生活感悟。
+description: 放之的个人博客，记录企业安全架构、数据安全和 AI 工程实践，也写创业经历与生活随笔。
 author: 放之
 language: zh-CN
 timezone: Asia/Shanghai
@@ -42,7 +44,7 @@ i18n_dir: :lang
 skip_render:
 
 # 把 Netlify 的 _headers/_redirects 复制进 public（Hexo 默认跳过下划线开头文件）
-# 注意：_config.en.yml 的 include 是完整列表（含 _redirects），英文站 catch-all 依赖它
+# 两站的 _redirects 均由 scripts 下的生成器输出。
 include:
   - _headers
 
@@ -58,6 +60,8 @@ render_drafts: false
 post_asset_folder: false
 relative_link: false
 future: true
+# Only explicit front matter updates should be reported as modification times.
+updated_option: empty
 highlight:
   enable: false
   line_number: false

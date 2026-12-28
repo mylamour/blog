@@ -13,12 +13,16 @@ function parseArguments(argv) {
     const name = argv[index];
     const value = argv[index + 1];
     if (!['--site', '--dir'].includes(name) || !value || values[name]) {
-      throw new Error('usage: check-generated --site zh|en --dir PATH');
+      throw new Error('usage: check-generated --site zh|en|auto --dir PATH');
     }
     values[name] = value;
   }
+  if (values['--site'] === 'auto') {
+    const configs = (process.env.HEXO_CONFIG || '_config.yml').split(',');
+    values['--site'] = configs.some(file => path.basename(file.trim()) === '_config.en.yml') ? 'en' : 'zh';
+  }
   if (!['zh', 'en'].includes(values['--site']) || !values['--dir']) {
-    throw new Error('usage: check-generated --site zh|en --dir PATH');
+    throw new Error('usage: check-generated --site zh|en|auto --dir PATH');
   }
   return { siteId: values['--site'], publicDir: path.resolve(values['--dir']) };
 }

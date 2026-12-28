@@ -1,89 +1,86 @@
-.content.content-about {
-  .about-list {
-    margin-left: -2px;
+// The biography belongs to the journal, without post metadata or an article sidebar.
+.journal-about {
+  margin: 0 auto;
+  padding: clamp(38px, 6vh, 72px) 0 48px var(--indent);
+  font: 17px/1.88 var(--serif);
+  overflow-wrap: anywhere;
+  text-autospace: ideograph-alpha ideograph-numeric;
 
-    .about-item {
+  h1, h2 {
+    color: var(--reading-title);
+    line-height: 1.45;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  h1 { margin: 0 0 18px; font-size: 26px; }
+  h2 { margin: 30px 0 10px; font-size: 21px; }
+  p { margin: 0 0 1em; }
+  ul { padding-left: 1.25em; margin: 0 0 1em; line-height: inherit; }
+  li { list-style: disc; padding-left: .15em; margin: .3em 0; }
+  li::marker { color: var(--reading-muted); font-size: .8em; }
+  a {
+    text-decoration: underline;
+    text-decoration-color: var(--dot);
+    text-underline-offset: 4px;
+    &:hover { text-decoration-color: currentColor; }
+  }
+  code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: .9em/1.5 ui-monospace, monospace;
+    color: var(--reading-title);
+    user-select: all;
+  }
+  small { color: var(--reading-muted); font: 14px/1.6 var(--serif); }
+  .profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1.25em;
+    margin-bottom: 1em;
+    > a { line-height: 2.25; }
+    > a + a, .profile-wechat, .copy-email {
       position: relative;
-      padding: 10px 0;
-
-      .text {
-        padding-left: 20px;
+      &::before {
+        content: '·';
+        position: absolute;
+        left: -.75em;
+        color: var(--reading-muted);
+      }
+    }
+    .copy-email {
+      background: none;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      line-height: 2.25;
+      padding: 0;
+      svg { vertical-align: -.08em; }
+    }
+    .email-result:empty { position: absolute; }
+    .copy-email:not([hidden]) + .email-result {
+      margin-left: -.7em;
+      color: var(--reading-muted);
+      font-size: 14px;
+    }
+    @media (max-width: 500px) {
+      .profile-wechat {
+        order: 1;
+        flex-basis: 100%;
+        &::before { content: none; }
       }
     }
   }
-
-  a.text-value-url {
-    color: $site-color;
-
-    &:hover {
-      color: darken($site-color, 10%);
-    }
+  @media (max-width: 829px) {
+    padding-top: 28px;
   }
-
-  .dot {
-    position: absolute;
-    top: 50%;
-    width: 10px;
-    height: 10px;
-    margin-top: -5px;
-    margin-left: -5px;
-    content: ' ';
-    border-radius: 50%;
-
-    &.icon {
-      font-size: 12px;
-      line-height: $icon-height;
-      width: $icon-height;
-      height: $icon-height;
-      margin-top: -$icon-height / 2;
-
-      //color: #fff;
-      margin-left: -$icon-height / 2;
-
-      //text-align: center;
-      padding-left: 2px;
-
-      //color: rgba(0, 0, 0, .8);
-      color: rgba(255, 255, 255, 0.6);
-    }
-
-    &.dot-0 {
-      background: #1abc9c;
-    }
-
-    &.dot-1 {
-      background: #3498db;
-    }
-
-    &.dot-2 {
-      background: #9b59b6;
-    }
-
-    &.dot-3 {
-      background: #e67e22;
-    }
-
-    &.dot-4 {
-      background: #e74c3c;
-    }
+  @media (max-width: 600px) {
+    padding: 24px 0 40px;
+    font-size: 16px;
+    line-height: 1.82;
+    h1 { font-size: 23px; margin-bottom: 14px; }
+    h2 { font-size: 20px; margin-top: 30px; }
   }
 }
-
-@media screen and (min-width: 768px) {
-  .content.content-about {
-    width: $about-width;
-  }
-}
-
-@media screen and (max-width: 767px) {
-  .content.content-about {
-    .about-list {
-      margin-left: 0;
-      border-left: 4px solid #f9f9f9;
-      .dot.icon {
-        margin-left: -12px;
-      }
-    }
-  }
-}
-

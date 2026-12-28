@@ -190,13 +190,16 @@ test('rejects every cross-domain wildcard, including the former splat rule', () 
   }
 });
 
-test('tracked repository inventory generates 64 article fallbacks and one 404', async () => {
+test('tracked repository inventory keeps 64 article fallbacks separate from local topic aliases', async () => {
   const inventory = await loadTrackedInventory(process.cwd());
   const trackedPaths = await listTrackedPostPaths(process.cwd());
   const rules = parseNetlifyRedirects(buildEnglishRedirects(inventory));
 
-  assert.equal(rules.length, 65);
-  assert.equal(rules.filter((rule) => rule.status === 301).length, 64);
+  const fallbacks = rules.filter(rule => rule.target.startsWith(SITES.zh.origin));
+  assert.equal(fallbacks.length, 64);
+  assert.ok(rules.some(rule => rule.source === '/tags/security-architecture-data-security/'
+    && rule.target === '/tags/security-architecture/'));
+  for (const rule of fallbacks) assert.equal(rule.status, 301);
   assert.deepEqual([...inventory.byFile.keys()], trackedPaths);
   assert.equal(
     [...inventory.byFile.keys()].some((file) => !trackedPaths.includes(file)),

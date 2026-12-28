@@ -53,7 +53,7 @@ tfidf_matrix =  tf.fit_transform(corpus)
 
 ## [N-GRAM](https://en.wikipedia.org/wiki/N-gram)
 一图胜千言，直接看下wiki上的示例图就明白了
-![n-gram-example](../image/NLP/n-gram-example.png)
+![一元、二元、三元模型的分词示例](../image/NLP/n-gram-example.png)
 
 # Word2vec, Doc2Vec, Sentence2Vec
 
@@ -65,7 +65,7 @@ tfidf_matrix =  tf.fit_transform(corpus)
 
 ## to vec
 
-* wordtovec 用的两种方法是：skipgram和cbow。 ![cbo_vs_skipgram](../image/NLP/cbo_vs_skipgram.png)
+* wordtovec 用的两种方法是：skipgram和cbow。 ![CBOW 从上下文预测中心词，Skip-gram 从中心词预测上下文](../image/NLP/cbo_vs_skipgram.png)
 两者的差别是
 
 > The skipgram model learns to predict a target word thanks to a nearby word. On the other hand, the cbow model predicts the target word according to its context. 
@@ -92,7 +92,7 @@ PageRank很著名，从写爬虫的时候知道的，但是应用到文本摘要
 
 ## PageRank And TextRank 
 
-因为这次是中文文本摘要，所以采用TextRank的算法库用的是[TextRank4ZH](https://github.com/letiantian/TextRank4ZH)。textrank只是随手测了一下，主要的还是用pagerank,具体的论文暂时没找到先不补充链接了。![learn-note](../image/NLP/pg-note.jpg)
+因为这次是中文文本摘要，所以采用TextRank的算法库用的是[TextRank4ZH](https://github.com/letiantian/TextRank4ZH)。textrank只是随手测了一下，主要的还是用pagerank,具体的论文暂时没找到先不补充链接了。![PageRank 计算过程的手写笔记](../image/NLP/pg-note.jpg)
 
 ```python
 # coding: utf-8

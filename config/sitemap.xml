@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>{{ config.url | uriencode }}</loc></url>
+  <url><loc>{{ config.url | uriencode }}blog/</loc></url>
+  {% for post in posts %}
+  <url>
+    <loc>{{ post.permalink | replace("/index.html", "/") | uriencode }}</loc>
+    {% if post.layout == 'post' and post.updated %}
+    <lastmod>{{ post.updated.toISOString() }}</lastmod>
+    {% endif %}
+  </url>
+  {% endfor %}
+  {% for tag in tags %}
+  <url><loc>{{ tag.permalink | uriencode }}</loc></url>
+  {% endfor %}
+  {% for cat in categories %}
+  <url><loc>{{ cat.permalink | uriencode }}</loc></url>
+  {% endfor %}
+</urlset>

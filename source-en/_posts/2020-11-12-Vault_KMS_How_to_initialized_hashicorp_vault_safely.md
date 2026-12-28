@@ -1,19 +1,15 @@
 ---
 translated: true
 layout: post
-title: How to initialized Hashicorp Vault safely
+title: How to Initialize HashiCorp Vault Safely
 categories: Security Engineer
 kerywords: 安全流程 安全规范 Opeartion Security HashicorpVault
 tags: Security Operations Data Security Tools Archive
 ---
 
-I'm not going to introduce the basic concept of vault. and only focused on how to initialized it more secure.  this is a step by step to help you to build a simple testing.
+This walkthrough uses Docker and GPG to demonstrate how to initialize HashiCorp Vault in a test environment. It assumes you already know the basics of Vault.
 
-Requirements:
-* docker
-* gpg
-
-Here is the steps:
+You’ll need Docker and GPG.
 
 # 0x01 Starting a Vault Server
 1. start the vault server

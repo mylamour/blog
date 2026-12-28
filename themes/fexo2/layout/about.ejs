@@ -1,34 +1,61 @@
-<div class="content content-about">
-  <%- partial('_partial/component/page-header', {location: __('location.about')}) %>
-
-  <ul class="about-list">
-    <% theme.about.forEach(function(item, i){ %>
-      <li class="about-item">
-        <% if(item.icon) {%>
-          <i class="icon <%= item.icon%> dot dot-<%= i % 5%>"></i>
-        <% } else { %>
-          <i class="dot dot-<%= i % 5%> "></i>
-        <% }%>
-
-        <% if(typeof item.text_value === 'object') {%>
-          <% item.text_value.forEach(function(item) {%>
-            <div class="text"><%= item%></div>
-          <% });%>
-        <% } else { %>
-          <div class="text">
-            <span><%= item.text_key || ''%></span>
-            <% if(item.text_key) {%>
-              <a rel="noopener noreferrer" target="_blank" class="text-value-url" href="<%= item.text_value_url || ''%>"><%= item.text_value || ''%></a>
-            <% } else { %>
-              <span><%= item.text_value || ''%></span>
-            <% }%>
-          </div>
-        <% }%>
-
-      </li>
-    <% }) %>
-  </ul>
-
-</div>
-
-<%- partial('_partial/component/back-top', {showBacktop: theme.backtop.about}) %>
+<article class="journal-about">
+  <% if (!/^\s*<h1[ >]/i.test(page.content)) { %>
+    <h1><%= page.title %></h1>
+  <% } %>
+  <%- page.content %>
+  <% if (page.profile) {
+    const contact = theme.contact;
+    const profile = page.profile;
+    const urls = bilingual_urls(page);
+    const person = {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: config.author,
+      alternateName: profile.alternate_name,
+      url: urls.canonicalUrl,
+      knowsAbout: profile.topics,
+      sameAs: [contact.github, contact.linkedin, urls.alternateUrl].filter(Boolean)
+    };
+  %>
+    <div class="profile-links">
+      <a href="<%= contact.github %>" rel="me">GitHub</a>
+      <a href="<%= contact.linkedin %>" rel="me">LinkedIn</a>
+      <% if (profile.wechat) { %><span class="profile-wechat"><%= profile.wechat %></span><% } %>
+      <button type="button" class="copy-email" data-address="<%= contact.email_base64 %>" data-copied="<%= __('copied') %>"
+        title="<%= profile.copy_email %>" aria-label="Email · <%= profile.copy_email %>" hidden>
+        Email <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="5.5" y="5.5" width="9" height="9" rx="1.5"/><path d="M3 10.5A1.5 1.5 0 0 1 1.5 9V3A1.5 1.5 0 0 1 3 1.5h6A1.5 1.5 0 0 1 10.5 3"/></svg>
+      </button>
+      <span class="email-result" role="status"></span>
+      <noscript>Email <code><%= Buffer.from(contact.email_base64, 'base64').toString().replace('@', ' [at] ') %></code></noscript>
+    </div>
+    <small><%= profile.copyright %></small>
+    <script type="application/ld+json"><%- JSON.stringify(person).replace(/</g, '\\u003c') %></script>
+    <script>
+      (() => {
+        const button = document.querySelector('.copy-email');
+        const result = document.querySelector('.email-result');
+        let timer;
+        button.hidden = false;
+        button.addEventListener('click', async () => {
+          const address = atob(button.dataset.address);
+          clearTimeout(timer);
+          try {
+            await navigator.clipboard.writeText(address);
+            result.textContent = button.dataset.copied;
+            timer = setTimeout(() => { result.textContent = ''; }, 2000);
+          } catch {
+            // A denied or unavailable clipboard still leaves a selectable address.
+            const code = document.createElement('code');
+            code.textContent = address;
+            code.tabIndex = -1;
+            result.replaceChildren(code);
+            button.hidden = true;
+            code.focus({ preventScroll: true });
+            window.getSelection()?.selectAllChildren(code);
+          }
+        });
+      })();
+    </script>
+  <% } %>
+</article>
+<%- partial('_partial/component/back-top', { showBacktop: theme.backtop.about }) %>

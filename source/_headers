@@ -17,6 +17,10 @@
 /*.html
   Cache-Control: public, max-age=3600
 
+# Revalidate the full-text index when the article list changes.
+/search.json
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Default for all pages
 /*
   X-Frame-Options: DENY

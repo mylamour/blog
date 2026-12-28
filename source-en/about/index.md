@@ -1,24 +1,31 @@
 ---
 title: About
-layout: page
+description: I’m Felix Zhao. I write about enterprise security, data security, what I learned building an AI security product, and life outside work.
+layout: about
 comments: false
+profile:
+  alternate_name: 放之
+  topics: [Enterprise security, Data security, Security architecture]
+  copy_email: Copy email address
+  copyright: Unless otherwise noted, I wrote everything here. Please credit the source if you republish it.
 ---
 
-# Who I Am
+# Hello World, I’m Felix Zhao
 
-Hello — I'm **Felix Zhao** (放之), a Senior Information Security Architect and former Co-founder & CTO at X2 Tech. I work on enterprise security architecture, keep learning through practice, and use this blog for notes on security, technology, and life. Please do not blindly trust anything you read online, including this page; I hope you still find something useful here.
+I worked as a security engineer and architect before co-founding X2 Tech to build an AI security product. My focus is enterprise and data security.
 
-For the longer, messier version of how I got here, read [My Story](/story/). If you need to reach me, email **ZnpAY2lzby5jaGF0** (Base64-encoded), or find me on [LinkedIn](https://www.linkedin.com/in/zhaokunpeng/).
+I like figuring out how to secure complicated systems. This is where I write down what I tried, what worked, and what I got wrong.
 
-# Where to Begin
+Of course, you shouldn’t believe everything you read online. That includes this introduction.
 
-* [Security architecture](/tags/security-architecture/) — practical thinking about building and operating secure systems.
-* [Technical notes and blog posts](/blog/) — field notes, deep dives, and experiments.
-* [Thoughts on life](https://fz.cool/tag/#%E6%BC%AB%E6%BC%AB%E4%BA%BA%E7%94%9F%E8%B7%AF) — reflections, rants, and the things outside work.
-* [My Story](/story/) — the career and life narrative behind this site.
+## About this blog
 
-**All posts on this site are original unless noted otherwise. If you republish, please cite the source.**
+I call this blog **I**. The domain is *iami.xyz* — “I am I.” On the [home page](/), the taiji symbol keeps turning. Follow the timeline all the way down and you’ll find ∞. *Life is finite, while knowledge is infinite.*
 
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Felix Zhao","alternateName":"放之","url":"https://iami.xyz/about/","jobTitle":"Senior Information Security Architect","sameAs":["https://github.com/mylamour","https://fz.cool/about/"]}
-</script>
+I write in Chinese as 放之. [開新小室](https://fz.cool/), the name of my Chinese blog and my study, comes from a poem by Lu You. Two rows of bookshelves, a desk and a chair fill the room.
+
+I group posts by [my role at the time](/category/). I often write about [security architecture](/tags/security-architecture/). My essays on life outside work are in [The Long Road](/tags/the-long-road/).
+
+For the longer version, from my first job in security to becoming a dad, read [My Story](/story/).
+
+## Get in touch

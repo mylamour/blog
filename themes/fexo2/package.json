@@ -5,7 +5,7 @@
   "scripts": {
     "build": "npm run build:css && npm run build:js",
     "build:css": "sass source/sass/styles.scss:source/css/styles.css --style=compressed --no-source-map && npm run rev",
-    "build:js": "cat source/js/no-zensmooth.js source/js/scroll-spy.js source/js/zenscroll.js source/js/util.js source/js/app.js source/js/theme-toggle.js source/js/progress-bar.js source/js/image-zoom.js | esbuild --minify --loader=js > source/js/bundle.js && npm run rev",
+    "build:js": "cat source/js/app.js source/js/search.js source/js/theme-toggle.js source/js/progress-bar.js source/js/image-zoom.js | esbuild --minify --loader=js > source/js/bundle.js && npm run rev",
     "rev": "node rev.js"
   },
   "devDependencies": {

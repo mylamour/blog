@@ -20,7 +20,7 @@
     "check:prebuild": "npm test && npm run check:content && npm run check:translations",
     "build:theme": "npm run build --prefix themes/fexo2",
     "check:theme": "npm run build:theme && git diff --exit-code -- themes/fexo2/source/css/styles.css themes/fexo2/source/js/bundle.js themes/fexo2/layout/_partial/style.ejs themes/fexo2/layout/_partial/head.ejs themes/fexo2/layout/_partial/load-script.ejs",
-    "netlify:build": "npm run check:prebuild && node themes/fexo2/rev.js && hexo generate --bail --config ${HEXO_CONFIG:-_config.yml}",
+    "netlify:build": "npm ci --prefix themes/fexo2 --include=dev --no-audit --no-fund && npm run build:theme && npm run check:prebuild && hexo clean && hexo generate --bail --config ${HEXO_CONFIG:-_config.yml} && node tools/check-generated.js --site auto --dir public",
     "server:en": "hexo clean && hexo server --config _config.yml,_config.en.yml -p 4124"
   },
   "hexo": {
@@ -37,7 +37,6 @@
     "hexo-renderer-ejs": "^2.0.0",
     "hexo-renderer-marked": "^7.0.1",
     "hexo-renderer-stylus": "^0.3.1",
-    "hexo-search": "^1.0.4",
     "hexo-server": "^0.2.0",
     "hexo-wordcount": "^6.0.1"
   },

@@ -1,9 +1,3 @@
-<div class="post-header<%= theme.toolbox.isShow && theme.post.header_align ? ' ' + theme.post.header_align : '' %>">
-   <%- partial('_partial/component/toolbox') %>
-</div>
-
-<%- partial('_partial/component/toc') %>
-
 <div class="content content-post<%= theme.post.header_align ? ' ' + theme.post.header_align : '' %>">
    <%- partial('_partial/article', {post: page, index: false}) %>
 

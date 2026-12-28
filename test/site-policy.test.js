@@ -116,3 +116,17 @@ test('normalizes index routes and reports lowercase collisions', () => {
     { id: 'a', path: '/security-architecture/' }
   ], 'en'), [{ key: '/security-architecture/', ids: ['a', 'b'] }]);
 });
+
+test('Chinese links preserve punctuation used by the actual Hexo routes', () => {
+  for (const [source, path] of [
+    ['2020-01-01-Case_Study_.md', '/Case_Study_/'],
+    ['2018-04-27-Oh-No-I-Can\'t-Breath.md', "/Oh-No-I-Can't-Breath/"],
+    ['2016-06-02--Something3.md', '/-Something3/']
+  ]) {
+    assert.equal(postPath('zh', source), path);
+    assert.equal(resolveBilingualUrls({
+      siteId: 'en', layout: 'post', translated: true, source,
+      canonicalUrl: 'https://iami.xyz' + postPath('en', source)
+    }).alternateUrl, 'https://fz.cool' + path);
+  }
+});

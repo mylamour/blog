@@ -1,43 +1,8 @@
-<script type="text/javascript">
-  (function() {
-    normalizeTocTargets();
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', enhancePage);
-    } else {
-      enhancePage();
-    }
-  }());
-
-  function normalizeTocTargets() {
-    document.querySelectorAll('.toc-link[href^="#"]').forEach(function(link) {
-      var encodedId = link.getAttribute('href').replace(/^#/, '');
-      if (!encodedId) return;
-
-      try {
-        var decodedId = decodeURIComponent(encodedId);
-        var target = document.getElementById(decodedId);
-        if (target && !document.getElementById(encodedId)) {
-          target.id = encodedId;
-        }
-      } catch (e) {
-        // Keep the original anchor if the hash is not URI-encoded.
-      }
-    });
-  }
+<% if (page.content && /figure[^>]*highlight|class=["']mermaid/.test(page.content)) { %>
+<script>
+  document.addEventListener('DOMContentLoaded', enhancePage, { once: true });
 
   function enhancePage() {
-    document.querySelectorAll('img').forEach(function(img) {
-      if (!img.hasAttribute('loading')) {
-        img.setAttribute('loading', 'lazy');
-      }
-      if (!img.hasAttribute('decoding')) {
-        img.setAttribute('decoding', 'async');
-      }
-    });
-
-    var hasMermaid = false;
-
     document.querySelectorAll('figure.highlight').forEach(function(figure) {
       var lang = '';
       figure.classList.forEach(function(cls) {
@@ -69,7 +34,7 @@
           mermaidDiv.className = 'mermaid';
           mermaidDiv.textContent = codeContent;
           figure.parentNode.replaceChild(mermaidDiv, figure);
-          hasMermaid = true;
+          return;
         }
       }
 
@@ -80,11 +45,19 @@
       }
     });
 
-    hasMermaid = hasMermaid || document.querySelectorAll('.mermaid').length > 0;
-
-    if (hasMermaid) {
+    var diagrams = document.querySelectorAll('.mermaid');
+    if (!diagrams.length) return;
+    if (!('IntersectionObserver' in window)) {
       loadMermaidIfNeeded();
+      return;
     }
+    var observer = new IntersectionObserver(function(entries) {
+      if (entries.some(function(entry) { return entry.isIntersecting; })) {
+        observer.disconnect();
+        loadMermaidIfNeeded();
+      }
+    }, { rootMargin: '700px 0px' });
+    diagrams.forEach(function(diagram) { observer.observe(diagram); });
   }
 
   function isMermaidSource(source) {
@@ -112,14 +85,31 @@
 
   function loadMermaidIfNeeded() {
     loadScript('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js', function() {
-      if (typeof mermaid !== 'undefined') {
-        mermaid.initialize({
-          startOnLoad: false,
-          theme: 'default',
-          securityLevel: 'loose'
-        });
-        mermaid.init(undefined, '.mermaid');
-      }
+      if (typeof mermaid === 'undefined') return;
+      mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'strict' });
+      document.querySelectorAll('.mermaid').forEach(async function(diagram) {
+        var source = diagram.textContent;
+        try {
+          await mermaid.run({ nodes: [diagram] });
+          var svg = diagram.querySelector('svg');
+          if (!svg) throw new Error('No diagram');
+          var width = svg.viewBox.baseVal.width;
+          if (width <= svg.getBoundingClientRect().width + 1) return;
+          var zoom = document.createElement('button');
+          zoom.type = 'button';
+          zoom.className = 'diagram-zoom';
+          zoom.textContent = '<%= __("expand_diagram") %>';
+          zoom.addEventListener('click', function() {
+            var expanded = diagram.classList.toggle('expanded');
+            svg.style.width = expanded ? width + 'px' : '';
+            zoom.textContent = expanded ? '<%= __("collapse_diagram") %>' : '<%= __("expand_diagram") %>';
+          });
+          diagram.before(zoom);
+        } catch (_) {
+          diagram.removeAttribute('data-processed');
+          diagram.textContent = source;
+        }
+      });
     });
   }
 
@@ -256,4 +246,5 @@
     block.appendChild(button);
   }
 </script>
-<script src="/js/bundle.js?v=c7c93e3d" defer></script>
+<% } %>
+<script src="/js/bundle.js?v=7f16dce8" defer></script>

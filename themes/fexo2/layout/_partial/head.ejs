@@ -13,7 +13,7 @@
   var title = page.title;
 
   if (is_archive()){
-    title = 'blog';
+    title = __('all_posts');
 
     if (is_month()){
       title += ': ' + page.year + '/' + page.month;
@@ -21,17 +21,25 @@
       title += ': ' + page.year;
     }
   } else if (is_category()){
-    title = 'Category: ' + page.category;
+    title = page.category + ' · ' + __('categories');
   } else if (is_tag()){
-    title = 'Tag: ' + page.tag;
+    title = page.tag + ' · ' + __('tags');
   }
 
   var bilingual = bilingual_urls(page);
   var canonicalUrl = bilingual.canonicalUrl;
 
-  var pageDescription = page.description || page.excerpt || page.content || config.description;
-  if (pageDescription) {
-    pageDescription = strip_html(pageDescription).replace(/\s+/g, ' ').trim().substring(0, 200);
+  var pageTitle = is_home() ? config.home_title : [title, config.title].filter(Boolean).join(' | ');
+  var pageDescription = article_summary(page.description || page.excerpt || page.content) || config.description;
+  if (is_archive()) pageDescription = __('archive_summary');
+  if (is_tag() || is_category()) pageDescription = __('topic_summary', page.tag || page.category);
+  var reading = page.layout === 'post' || page.layout === 'page';
+  var hasCode = reading && /<(code|pre)\b/.test(page.content);
+  var imageMatch = reading && /<img\b[^>]*?\ssrc=["']([^"']+)["']/i.exec(page.content);
+  var articleImage;
+  if (imageMatch) {
+    if (/^https?:\/\//i.test(imageMatch[1])) articleImage = imageMatch[1];
+    else if (/^\/(?!\/)/.test(imageMatch[1])) articleImage = full_url_for(imageMatch[1]);
   }
 
   function getTagNames(tags) {
@@ -44,7 +52,10 @@
     return names;
   }
   %>
-  <title><% if (title){ %><%= title %> | <% } %><%= config.title %></title>
+  <title><%= pageTitle %></title>
+  <% if (page.layout === 'project' || page.layout === 'search') { %>
+    <meta name="robots" content="noindex,follow">
+  <% } %>
   <link rel="canonical" href="<%= canonicalUrl %>">
   <% if (bilingual.alternateUrl) { %>
   <link rel="alternate" hreflang="<%= bilingual.language %>" href="<%= bilingual.canonicalUrl %>">
@@ -52,7 +63,7 @@
   <link rel="alternate" hreflang="x-default" href="<%= bilingual.xDefaultUrl %>">
   <% } %>
 
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <% if (page.tags && page.tags.length) { %>
     <meta name="keywords" content="<% page.tags.forEach(function(tag) { %><%= tag.name %>,<% }); %>" />
@@ -60,7 +71,7 @@
     <meta name="keywords" content="<%= theme.keywords %>" />
   <% } %>
 
-  <%- open_graph({ url: canonicalUrl }) %>
+  <%- open_graph({ url: canonicalUrl, title: is_home() ? pageTitle : title, description: pageDescription, date: is_post() ? page.date : false, updated: is_post() ? page.updated : false }) %>
   <% if (bilingual.alternateUrl) { %>
   <meta property="og:locale:alternate" content="<%= bilingual.alternateLocale %>">
   <% } %>
@@ -78,9 +89,11 @@
       description: pageDescription,
       url: canonicalUrl,
       datePublished: page.date && page.date.toISOString ? page.date.toISOString() : undefined,
-      dateModified: page.updated && page.updated.toISOString ? page.updated.toISOString() : page.date && page.date.toISOString ? page.date.toISOString() : undefined,
+      dateModified: page.updated ? page.updated.toISOString() : undefined,
+      image: articleImage,
       author: {
         '@type': 'Person',
+        url: full_url_for('about/'),
         name: config.author || config.title
       },
       publisher: {
@@ -102,17 +115,23 @@
     <link rel="icon" href="<%- theme.favicon %>">
   <% } %>
 
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <% if (theme.blog_name_font_familiy === 'FZShuSong') { %>
-  <link rel="preload" href="/fonts/fzshusong-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <% if (config.language === 'zh-CN' && !reading) { %>
+    <link rel="preload" href="/fonts/fzshusong-subset.woff2?v=9481c9ad" as="font" type="font/woff2" crossorigin>
   <% } %>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.7.0/lxgwwenkailite-regular.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.2.8/latin-400.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.2.8/latin-500.css">
+  <% if ((reading && config.language === 'zh-CN') || hasCode) { %>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <% } %>
+  <% if (reading && config.language === 'zh-CN') { %>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.7.0/lxgwwenkailite-regular.css">
+  <% } %>
+  <% if (hasCode) { %>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.2.8/latin-400.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.2.8/latin-500.css">
+  <% } %>
 
   <%- partial('style') %>
 
-  <link rel="stylesheet" href="/css/custom.css?v=a38f6cf8">
+  <link rel="stylesheet" href="/css/custom.css?v=3fda7b77">
 
   <%- partial('google-analytics') %>
   <%- partial('baidu-analytics') %>

@@ -2,8 +2,9 @@
 # 构建：hexo generate --config _config.yml,_config.en.yml（本文件覆盖 _config.yml）。
 # 注意：多配置合并对数组整体替换，include / home_nav 等必须完整列出。
 title: iami
+home_title: I | Felix Zhao on Security Architecture and AI Engineering | iami
 subtitle: Life is finite, while knowledge is infinite.
-description: Security architecture, applied cryptography, and AI engineering — field notes from a principal security architect.
+description: Security architecture, applied cryptography, and AI engineering — field notes by Felix Zhao.
 author: Felix Zhao
 language: en
 url: https://iami.xyz
@@ -28,32 +29,33 @@ theme_config:
     - name: Blog
       url: /blog/
       icon: icon-text
-      target_blank: true
-    - name: Books
+      target_blank: false
+    - name: Books (中文)
+      short_name: Books
       url: https://iread.fz.cool
       icon: icon-list
       target_blank: true
     - name: About
       url: /about/
       icon: icon-user
-      target_blank: true
+      target_blank: false
     - name: RSS
       url: /atom.xml
       icon: icon-rss
-      target_blank: true
+      target_blank: false
   page_nav:
     - name: Search
       url: /search/
-      target_blank: true
+      target_blank: false
     - name: Categories
       url: /category/
-      target_blank: true
+      target_blank: false
     - name: Tags
       url: /tag/
-      target_blank: true
+      target_blank: false
     - name: RSS
       url: /atom.xml
-      target_blank: true
+      target_blank: false
   search_slogan:
     isShow: true
     text: security architecture · applied crypto · AI engineering

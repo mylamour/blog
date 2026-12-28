@@ -30,10 +30,7 @@
   margin-top: 40px;
 }
 
-@media screen and (min-width: 768px) {}
-
 @media screen and (max-width: 767px) {
-  .content.content-post,
   .content.content-about,
   .content.content-search,
   .content.content-project,
@@ -47,10 +44,6 @@
     padding-right: 10px;
     padding-left: 12px;
 
-  }
-
-  .content.content-post {
-    padding: 0;
   }
 
   .content.content-category,
@@ -73,7 +66,6 @@
 
 @media only screen and (min-device-width: 768px) and (max-device-width: 1024px) {
   .content.content-tag,
-  .content.content-post,
   .content.content-category {
     width: 95%;
   }

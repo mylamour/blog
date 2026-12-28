@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Meeting Myself"
-description: "What has my growth been these past few years?"
+description: "A solo trip to Ningguo brings back memories of home, family, and starting a company. How have I changed over the past few years?"
 categories: CTO
 tags: The Long Road
 keywords: long road of life seeking high and low calm and endurance feeling seeking the way true self life reflection personal essay
@@ -155,3 +155,7 @@ In the end, help me arrive at:
 First learn why I want to do this now, and which problems in my life I hope to face. Then begin the first interview.
 
 ```
+
+---
+
+Previous in the series · [What I Learned from Building an AI Security Product](/lessons-02-learn-from-build-an-agentic-security-platform/)

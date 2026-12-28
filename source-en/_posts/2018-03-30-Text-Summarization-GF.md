@@ -54,7 +54,7 @@ tfidf_matrix =  tf.fit_transform(corpus)
 
 ## [N-GRAM](https://en.wikipedia.org/wiki/N-gram)
 A picture is worth a thousand words; the example on the Wikipedia page makes the idea clear.
-![n-gram-example](../image/NLP/n-gram-example.png)
+![Token sequences for unigrams, bigrams and trigrams](../image/NLP/n-gram-example.png)
 
 # Word2vec, Doc2Vec, Sentence2Vec
 
@@ -67,7 +67,7 @@ This is an important concept, way more than a sentence or two can cover — chec
 
 ## to vec
 
-* word2vec uses two methods: skipgram and cbow. ![cbo_vs_skipgram](../image/NLP/cbo_vs_skipgram.png)
+* word2vec uses two methods: skipgram and cbow. ![CBOW predicts a word from its context. Skip-gram predicts the context from a word.](../image/NLP/cbo_vs_skipgram.png)
 The difference is:
 
 > The skipgram model learns to predict a target word thanks to a nearby word. On the other hand, the cbow model predicts the target word according to its context. 
@@ -94,7 +94,7 @@ Once words, sentences, or documents have been converted into vectors, cosine sim
 
 ## PageRank And TextRank 
 
-Since I was doing Chinese text summarization, the TextRank library I used was [TextRank4ZH](https://github.com/letiantian/TextRank4ZH). TextRank was just a quick test; the main approach was PageRank. Haven't found the specific paper yet so I'll skip the link for now. ![learn-note](../image/NLP/pg-note.jpg)
+Since I was doing Chinese text summarization, the TextRank library I used was [TextRank4ZH](https://github.com/letiantian/TextRank4ZH). TextRank was just a quick test; the main approach was PageRank. Haven't found the specific paper yet so I'll skip the link for now. ![Handwritten notes on calculating PageRank](../image/NLP/pg-note.jpg)
 
 ```python
 # coding: utf-8

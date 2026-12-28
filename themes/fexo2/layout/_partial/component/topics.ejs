@@ -1,0 +1,24 @@
+<div class="content content-<%= kind %> topics">
+  <%- partial('page-header', { location: label }) %>
+  <% if (current) { %>
+    <a class="topics-all" href="<%= url_for(indexPath) %>">← <%= label %></a>
+    <h1><%= current %> <span class="topic-count"><%= page.posts.length %></span></h1>
+    <ul class="list-post">
+      <% page.posts.each(function(post) { %>
+        <%- partial('item-post', { post: post }) %>
+      <% }) %>
+    </ul>
+    <%- partial('pagination') %>
+  <% } else { %>
+    <h1><%= label %></h1>
+    <nav class="topic-list" aria-label="<%= label %>">
+      <% topics.sort({length: -1, name: 1}).each(function(topic) { %>
+        <a class="topic-link" id="<%= /\s/.test(topic.name) ? topic.slug : topic.name %>" href="<%= url_for(topic.path) %>">
+          <span><%= topic.name %></span>
+          <span class="topic-count"><%= topic.length %></span>
+        </a>
+      <% }) %>
+    </nav>
+  <% } %>
+</div>
+<%- partial('back-top', { showBacktop: true }) %>

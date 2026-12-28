@@ -1,15 +1,14 @@
 <%- partial('_partial/head') %>
-<body>
-
-
-  <% if(theme.toolbox && theme.toolbox.isShow == true && page.base !== '') { %>
-    <span id="toolbox-mobile" class="toolbox-mobile"><%=  theme.toolbox.text %></span>
+<% var journal = (is_home() && theme.init_page_content === 'POST') || is_archive() || page.layout === 'search' || page.layout === 'about'; %>
+<body id="page-top"<% if (journal) { %> class="journal"<% } %>>
+  <% if (journal) { %>
+    <%- partial('_partial/component/masthead') %>
+  <% } else if (!is_home() && theme.toolbox && theme.toolbox.isShow) { %>
+    <%- partial('_partial/component/toolbox') %>
+  <% } else { %>
+    <%- partial('_partial/component/theme-toggle') %>
   <% } %>
-
-  <%- body %>
-
-  <%- partial('_partial/component/modal') %>
-
+  <main><%- body %></main>
 
   <% if (theme.post.showComments && page.layout === 'post'){ %>
     <%- partial('_partial/component/comments', {className: 'comments-post'}) %>
@@ -17,7 +16,6 @@
     <%- partial('_partial/component/comments', {className: 'comments-' + page.layout}) %>
   <% } %>
 
-  <%- partial('_partial/component/theme-toggle') %>
   <%- partial('_partial/load-script') %>
 </body>
 </html>

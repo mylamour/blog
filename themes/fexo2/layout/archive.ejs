@@ -1,106 +1,65 @@
-<div class="content content-archive">
-  <%- partial('_partial/component/page-header', {location: __('location.blog')}) %>
-
-  <%- partial('_partial/component/toolbox') %>
-
-  <div class="post-list-box archive-body">
-    <%- getPostListsDom(page.posts) %>
-  </div>
-
-  <div class="archive-footer">
-    <%- partial('_partial/component/pagination') %>
-  </div>
-</div>
-
-<%- partial('_partial/component/back-top', {showBacktop: theme.backtop.archive}) %>
-
 <%
-
-//======================================================
-// Helper function
-//======================================================
-
-/**
- * transform page.posts to an array
- * @param  {Object} posts page.posts
- * @return {Arrary} posts arrary
- */
-function postsToArray(pagePosts) {
-  var postsArr = []
-  pagePosts.each(function (post) {
-    postsArr.push(post);
-  });
-  return postsArr;
-}
-
-/**
- * get getUniqueYears from page.post
- * @param  {Object} posts it's page.post
- * @return {Arrary}  years  something like ['2016', '2015', '2014']
- */
-function getUniqueYears(posts) {
-  var years = [];
-
-  posts.forEach(function (post) {
+  var counts = new Map();
+  site.posts.each(function (post) {
     var year = post.date.year();
-    if (years.indexOf(year) < 0) {
-      years.push(year);
-    }
+    counts.set(year, (counts.get(year) || 0) + 1);
   });
-
-  // Sort years in descending order (newest first)
-  years.sort(function(a, b) { return b - a; });
-
-  return years;
-};
-
-/**
- * get one year's post
- * @param  {Arrary} postsArr
- * @param  {String} year eg: '2014'
- * @return {Arrary} postsArr after filter
- */
- function filterPostByYear(postsArr, year) {
-  return postsArr.filter(function (post) {
-    return year === post.date.year();
+  var ordered = Array.from(counts.keys()).sort(function(a, b) { return b - a; });
+  // Hexo has already applied the site's publication rules. The home year must
+  // be the first archive group, including when the build host is in another year.
+  var selected = is_home() ? ordered[0] : page.year;
+  var shown = new Map();
+  page.posts.each(function(post) {
+    var y = post.date.year();
+    if (selected && y !== selected) return;
+    if (!shown.has(y)) shown.set(y, []);
+    shown.get(y).push(post);
   });
-};
-
-/**
- * handlePosts to insert year
- * @param  {Arrary} postsArr
- * @return {Arrary}
- */
-function handlePosts(postsArr) {
-  var postLists = [];
-  var years = getUniqueYears(postsArr);
-
-  years.forEach(function(year) {
-    postLists.push({year: year, isYear: true});
-    var thisYearPosts = filterPostByYear(postsArr, year);
-    postLists = postLists.concat(thisYearPosts);
-  });
-
-  return postLists;
-};
-
-/**
-* getPostListsDom
-* @param  {Object} pagePosts
-* @return {String} dom string
-*/
-function getPostListsDom(posts) {
-  var dom = '<ul class="list-post">';
-
-  var postsArr = postsToArray(posts);
-  posts = handlePosts(postsArr);
-
-  posts.forEach(function (post) {
-    var patialPath = post.isYear ? '_partial/component/item-year' : '_partial/component/item-post';
-    dom += partial(patialPath, {post: post});
-  });
-
-  dom += '</ul>';
-  return dom;
-}
+  var archive = url_for(config.archive_dir + '/');
 %>
+<div class="content content-archive timeline<%= selected ? ' year-view' : ' archive-view' %>">
+  <% if (!is_home()) { %>
+    <h1 class="visually-hidden"><%= __('all_posts') %><%= page.year ? ' · ' + page.year : '' %></h1>
+  <% } %>
+  <% if (!selected || ordered.length > 1) { %>
+    <div class="year-tools">
+      <% if (!selected) { %>
+        <button type="button" class="year-fold" hidden data-open="<%= __('expand_years') %>" data-close="<%= __('collapse_years') %>"><%= __('collapse_years') %></button>
+      <% } %>
+      <details class="year-picker">
+        <summary><%= __('jump_year') %><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="m1.5 4 4.5 4.5L10.5 4"/></svg></summary>
+        <nav aria-label="<%= __('jump_year') %>">
+          <% ordered.forEach(function(year) { %>
+            <a href="<%= archive + year + '/' %>" aria-label="<%= year %> · <%= __(counts.get(year) === 1 ? 'year_one' : 'year_count', counts.get(year)) %>"<% if (year === selected && !page.month) { %> aria-current="page"<% } %>><span><%= year %></span><small>(<%= counts.get(year) %>)</small></a>
+          <% }) %>
+          <a href="<%= archive %>" class="all-link"<% if (!selected) { %> aria-current="page"<% } %>><%= __('all_posts') %> · <%= site.posts.length %></a>
+        </nav>
+      </details>
+    </div>
+  <% } %>
+  <% ordered.forEach(function(year) {
+    if (!shown.has(year)) return;
+    var posts = shown.get(year);
+  %>
+    <% if (selected) { %>
+      <section id="year-<%= year %>" class="timeline-year" aria-labelledby="heading-<%= year %>">
+    <% } else { %>
+      <details id="year-<%= year %>" class="timeline-year" open>
+    <% } %>
+      <%- partial('_partial/component/item-year', { year: year, count: posts.length, single: !!selected }) %>
+      <ul class="list-post">
+        <% posts.forEach(function(post) { %>
+          <%- partial('_partial/component/item-post', { post: post }) %>
+        <% }) %>
+      </ul>
+    <% if (selected) { %></section><% } else { %></details><% } %>
+  <% }) %>
+  <%- partial('_partial/component/pagination') %>
+  <a class="timeline-return" <% if (selected) { %>href="<%= archive %>#year-<%= selected %>"<% } else { %>href="#page-top" aria-label="<%= __('back_top') %>" title="<%= __('back_top') %>"<% } %>>
+    <svg aria-hidden="true" width="28" height="16" viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 9C12 4 10 2 7 2a6.5 7 0 0 0 0 14c3 0 5-2 9-7s6-7 9-7a6.5 7 0 0 1 0 14c-3 0-5-2-9-7Z"/></svg>
+    <% if (selected) { %>
+      <span><%= __('all_posts') %></span>
+      <% if (ordered.length > 1) { %><small><%= ordered[ordered.length - 1] %> – <%= ordered[0] %></small><% } %>
+    <% } %>
+  </a>
+</div>

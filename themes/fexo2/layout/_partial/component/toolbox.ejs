@@ -1,23 +1,9 @@
-<% if(theme.toolbox && theme.toolbox.isShow == true) { %>
-  <div class="toolbox">
-    <a class="toolbox-entry" href="/">
-      <span class="toolbox-entry-text"><%= theme.toolbox.text || '' %></span>
-      <i class="icon-angle-down"></i>
-      <i class="icon-home"></i>
-    </a>
-    <ul class="list-toolbox">
-      <% theme.page_nav.forEach(function(item, i){ %>
-        <li class="item-toolbox">
-          <a
-            class="<%= theme.page_nav_style ? theme.page_nav_style : 'ROUND_RECT' %>"
-            href="<%= item.url %>"
-            rel="noopener noreferrer"
-            target="<%= item.target_blank ? '_blank' : '_self' %>"
-            >
-            <%= item.name %>
-          </a>
-        </li>
-      <% }) %>
-    </ul>
-  </div>
-<% } %>
+<nav class="site-nav" aria-label="<%= __('nav_label') %>">
+  <a href="/" class="nav-home"><span aria-hidden="true"><%= theme.toolbox.text %></span><%= __('home_link') %></a>
+  <a href="/blog/"<% if (is_archive() && !page.year) { %> aria-current="page"<% } %>><%= __('location.blog') %></a>
+  <% var activePath = url_for(page.path).replace(/index\.html$/, ''); %>
+  <% theme.page_nav.forEach(function(item) { %>
+    <a href="<%= item.url %>"<% if (activePath === item.url) { %> aria-current="page"<% } %><% if (item.target_blank) { %> target="_blank" rel="noopener noreferrer"<% } %>><%= item.name %></a>
+  <% }) %>
+  <%- partial('theme-toggle') %>
+</nav>

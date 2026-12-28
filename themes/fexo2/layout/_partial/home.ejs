@@ -1,10 +1,10 @@
 <div class="content-home text-center">
-  <a class="avatar" href="/">
+  <a class="avatar" href="/" aria-label="<%= __('home_link') %>">
     <picture>
       <% if (theme.avatar_webp) { %>
         <source srcset="<%= theme.avatar_webp %>" type="image/webp" />
       <% } %>
-      <img src="<%= theme.avatar %>" alt="" />
+      <img width="100" height="100" loading="eager" fetchpriority="high" src="<%= theme.avatar %>" alt="" />
     </picture>
   </a>
   <h1 class="name" style="font-family: <%= theme.blog_name_font_familiy || 'calligraffittiregular' %>">
@@ -22,6 +22,7 @@
 
   <hr>
 
+  <nav aria-label="<%= __('nav_label') %>">
   <ul class="text-center nav">
     <% theme.home_nav.forEach(function(item, i){ %>
       <li class="item">
@@ -36,5 +37,6 @@
       </li>
     <% }) %>
   </ul>
+  </nav>
 
 </div>
